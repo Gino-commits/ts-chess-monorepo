@@ -19,9 +19,9 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "baseUrl": ".",
     "paths": {
       "@chess/shared": ["../../packages/shared/src/index.ts"]
     }
-  }
+  },
+  "include": ["src/*"]
 }
