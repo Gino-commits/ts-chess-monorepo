@@ -4,6 +4,7 @@ import { envs } from "./envs";
 
 const poolConnection = mysql.createPool({
   host: envs.DB_HOST,
+  port: envs.DB_PORT,
   user: envs.DB_USER,
   password: envs.DB_PASSWORD,
   database: envs.DB_NAME,
