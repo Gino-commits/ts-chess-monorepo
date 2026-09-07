@@ -46,6 +46,6 @@ EXPOSE 3000
 USER node
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD node -e "require('http').get('http://localhost:3000/health', res => process.exit(res.statusCode === 200 ? 0 : 1))"
+    CMD node -e "require('http').get('http://localhost:3000/health', res => process.exit(res.statusCode === 204 ? 0 : 1))"
 
 CMD ["node", "apps/server/dist/index.js"]

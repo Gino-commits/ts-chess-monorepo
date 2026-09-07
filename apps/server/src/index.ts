@@ -8,7 +8,7 @@ import { healthRouter } from "./routes/health.routes.js";
 
 const app = express();
 
-app.use(json);
+app.use(json());
 app.disable("x-powered-by");
 
 // Middlewares
@@ -17,5 +17,5 @@ app.use(corsMiddleware());
 app.use("/health", healthRouter);
 
 const server = app.listen(envs.PORT, () => {
-  console.log(`Server listening on https://localhost:${envs.PORT}`);
+  console.log(`Server listening on http://localhost:${envs.PORT}`);
 });
