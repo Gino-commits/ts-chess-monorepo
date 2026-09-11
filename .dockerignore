@@ -13,3 +13,4 @@ dist
 .eslintcache
 eslint*
 *.md
+apps/*/dist
