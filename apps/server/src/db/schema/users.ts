@@ -11,4 +11,5 @@ export const usersTable = snakeCase.table("users", (t) => ({
   password: t.varchar({ length: 60 }).notNull(),
   createdAt: t.timestamp().defaultNow().notNull(),
   updatedAt: t.timestamp().defaultNow().onUpdateNow().notNull(),
+  deletedAt: t.timestamp(),
 }));
