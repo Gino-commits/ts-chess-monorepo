@@ -14,3 +14,4 @@ dist
 eslint*
 *.md
 apps/*/dist
+apps/*/node_modules
