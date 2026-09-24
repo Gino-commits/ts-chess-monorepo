@@ -23,6 +23,7 @@ FROM base AS builder
 
 COPY . .
 
+RUN pnpm --dir packages/shared run build
 RUN pnpm --dir apps/server run build
 
 FROM node:24.14.1-alpine3.23 AS prod 
@@ -40,6 +41,7 @@ COPY packages/shared/package.json ./packages/shared/package.json
 RUN pnpm install --frozen-lockfile --prod --filter server...
 
 COPY --from=builder --chown=node:node /app/apps/server/dist ./apps/server/dist
+COPY --from=builder --chown=node:node /app/packages/shared/dist ./packages/shared/dist
 
 EXPOSE 3000
 

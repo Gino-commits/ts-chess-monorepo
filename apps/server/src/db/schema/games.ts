@@ -11,11 +11,11 @@ export const gamesTable = snakeCase.table("games", (t) => ({
     .$defaultFn(() => uuid()),
   whiteId: t
     .varchar({ length: 36 })
-    .references(() => users.id)
+    .references(() => users.id, { onDelete: "restrict" })
     .notNull(),
   blackId: t
     .varchar({ length: 36 })
-    .references(() => users.id)
+    .references(() => users.id, { onDelete: "restrict" })
     .notNull(),
   status: t.mysqlEnum(GAME_STATUS).default("in_progress").notNull(),
   result: t.mysqlEnum(GAME_RESULT),
