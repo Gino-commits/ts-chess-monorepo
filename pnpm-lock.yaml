@@ -66,11 +66,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/shared
       bcrypt:
-<<<<<<< Updated upstream
-        specifier: ^6.0.0
-=======
         specifier: 6.0.0
->>>>>>> Stashed changes
         version: 6.0.0
       cookie-parser:
         specifier: 1.4.7
@@ -104,7 +100,7 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(eslint@10.8.1(jiti@2.7.0))
       '@types/bcrypt':
-        specifier: ^6.0.0
+        specifier: 6.0.0
         version: 6.0.0
       '@types/cookie-parser':
         specifier: 1.4.10
