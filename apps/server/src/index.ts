@@ -6,6 +6,7 @@ import cookieparser from "cookie-parser";
 import { corsMiddleware } from "./middlewares/cors.middleware.js";
 // Routers
 import { healthRouter } from "./routes/health.routes.js";
+import { authRouter } from "./routes/auth.routes.js";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.disable("x-powered-by");
 app.use(corsMiddleware());
 // Routers
 app.use("/health", healthRouter);
+app.use("/auth", authRouter);
 
 const server = app.listen(envs.PORT, () => {
   console.log(`Server listening on http://localhost:${envs.PORT}`);

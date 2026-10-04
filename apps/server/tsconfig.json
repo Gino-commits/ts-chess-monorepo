@@ -23,7 +23,10 @@
       "@chess/shared": ["../../packages/shared/src/index.ts"]
     },
     "rootDir": "./src",
-    "outDir": "./dist"
+    "outDir": "./dist",
   },
+  "references": [
+    { "path": "../../packages/shared" }
+  ],
   "include": ["src/*"]
 }
