@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: ${DB_NAME:-ts_chess}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is missing}
+      MYSQL_DATABASE: ${DB_NAME:-ts_chess}
+    ports:
+      - "${HOST_DB_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      target: dev
+    ports:
+      - "${HOST_PORT:-1234}:${PORT:-3000}"
+    env_file:
+      - apps/server/.env
+    environment:
+      DATABASE_URL: mysql://root:${DB_PASSWORD}@db:3306/${DB_NAME:-ts_chess}
+    depends_on:
+      db:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/server/src
+          target: /app/apps/server/src
+        - action: sync
+          path: ./packages/shared/src
+          target: /app/packages/shared/src
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+
+volumes:
+  mysql_data:
