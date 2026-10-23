@@ -2,12 +2,21 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@chess/shared": ["../../packages/shared/src/index.ts"]
-    }
+      "@chess/shared": [
+        "../../packages/shared/src/index.ts"
+      ]
+    },
+    "customConditions": [
+      "development"
+    ]
   },
   "files": [],
   "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.node.json"
+    }
   ]
 }
