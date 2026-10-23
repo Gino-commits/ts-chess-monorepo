@@ -6,7 +6,7 @@
     "moduleResolution": "node16",
     "target": "es2022",
     "lib": ["esnext"],
-    "types": ["node"],
+    "types": ["node", "express", "express-session"],
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,
@@ -28,5 +28,5 @@
   "references": [
     { "path": "../../packages/shared" }
   ],
-  "include": ["src/*"]
+  "include": ["src/**/*"]
 }

@@ -7,6 +7,8 @@ config();
 const envSchema = z.object({
   PORT: z.coerce.number(),
   NODE_ENV: z.enum(["prod", "dev"]),
+  SALT_ROUNDS: z.coerce.number(),
+  SESSION_SECRET: z.string(),
   JWT_SECRET: z.string(),
   JWT_EXPIRATION: z
     .string()
@@ -18,6 +20,7 @@ const envSchema = z.object({
   DB_USER: z.string(),
   DB_PASSWORD: z.string(),
   DB_NAME: z.string(),
+  REDIS_URL: z.string(),
   ACCEPTED_ORIGINS: z
     .string()
     .transform((val) => val.split(",").map((o) => o.trim()))
