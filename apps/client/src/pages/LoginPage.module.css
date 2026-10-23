@@ -1,0 +1,7 @@
+.error {
+    color: var(--danger);
+}
+
+.link {
+    color: var(--info);
+}
