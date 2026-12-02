@@ -1,18 +1,51 @@
-import { useState } from 'react'
-import { Routes, Route } from 'react-router-dom'
-import { lazy, Suspense } from 'react'
+import { Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense, type ReactNode } from "react";
+import { useAuth } from "./context/AuthContext";
 
-const SignUpPage = lazy(() => import('./pages/SignUpPage.jsx'))
-const LoginPage = lazy(() => import('./pages/LoginPage.jsx'))
+const SignUpPage = lazy(() => import("./pages/SignUpPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
 
-function App() {
-  return <Suspense fallback={<p>Loading...</p>}>
-    <Routes>
-      <Route path='/login' element={<LoginPage />}></Route>
-      <Route path='signup' element={<SignUpPage />} />
-    </Routes>
-  </Suspense>
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
 
+  if (loading) return <p>Loading...</p>;
+  if (!user) return <Navigate to="/login" replace />;
+
+  return children;
 }
 
-export default App
+function PublicOnlyRoute({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+
+  if (loading) return <p>Loading...</p>;
+  if (user) return <Navigate to="/" replace />;
+
+  return children;
+}
+
+function App() {
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            <PublicOnlyRoute>
+              <LoginPage />
+            </PublicOnlyRoute>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <PublicOnlyRoute>
+              <SignUpPage />
+            </PublicOnlyRoute>
+          }
+        />
+      </Routes>
+    </Suspense>
+  );
+}
+
+export default App;
