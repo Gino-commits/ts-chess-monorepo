@@ -26,7 +26,7 @@ function buildQuery(params?: Params): string {
   return query ? `?${query}` : "";
 }
 
-export async function request<TResponse = unknown>(url: string, { body, headers, method = "GET", params, credentials = "same-origin" }: RequestOptions): Promise<TResponse> {
+export async function request<TResponse = unknown>(url: string, { body, headers, method = "GET", params, credentials = "include" }: RequestOptions): Promise<TResponse> {
     const res = await fetch(`${import.meta.env.VITE_API_URL}${url}${buildQuery(params)}`, {
         method,
         headers: {
