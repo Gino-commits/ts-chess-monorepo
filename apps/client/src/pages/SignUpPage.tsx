@@ -3,19 +3,20 @@ import TextField from "../components/TextField";
 import { useForm } from "../hooks/useForm";
 import { useFormSubmit } from "../hooks/useFormSubmit";
 import { useNavigate } from "react-router-dom";
-import { request } from "../api/client";
 import { registerSchema } from "@chess/shared";
 import styles from "./SignUpPage.module.css";
 import { useState } from "react";
 import { getZodFlattenedErrors } from "@chess/shared";
 import ALink from "../components/ALink";
+import { useAuth } from "../context/AuthContext";
 
 export default function SignUpPage() {
   const { handleChange, values } = useForm({ email: "", username: "", password: "", confirmPassword: "" });
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[] | undefined>>({});
 
-  const { handleSubmit, loading, error, setError } = useFormSubmit(values, async (v) => {
+  const { handleSubmit, loading, error } = useFormSubmit(values, async (v) => {
     const { confirmPassword, ...data } = v;
 
     const result = registerSchema.safeParse(data);
@@ -31,11 +32,7 @@ export default function SignUpPage() {
       return;
     }
 
-    await request("/auth/register", {
-      body: result.data,
-      method: "POST",
-      credentials: "include",
-    });
+    await register(result.data);
     navigate("/");
   });
 

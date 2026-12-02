@@ -1,22 +1,24 @@
 import { useState } from "react";
-import FormPageLayout from "../components/FormPageLayout.jsx";
-import TextField from "../components/TextField.jsx";
-import { useForm } from "../hooks/useForm.js";
-import { useFormSubmit } from "../hooks/useFormSubmit.js";
+import FormPageLayout from "../components/FormPageLayout";
+import TextField from "../components/TextField";
+import { useForm } from "../hooks/useForm";
+import { useFormSubmit } from "../hooks/useFormSubmit";
 import { useNavigate } from "react-router-dom";
 import { loginSchema } from "@chess/shared";
 import { getZodFlattenedErrors } from "@chess/shared";
-import type { ZodErrors } from "../types/types.js";
-import { request } from "../api/client.js";
+import type { ZodErrors } from "../types/types";
+import { request } from "../api/client";
 import styles from "./LoginPage.module.css";
-import ALink from "../components/ALink.js";
+import ALink from "../components/ALink";
+import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
   const { handleChange, values } = useForm({ identifier: "", password: "" });
   const navigate = useNavigate();
+  const {} = useAuth();
   const [fieldErrors, setFieldErrors] = useState<ZodErrors>({});
 
-  const { handleSubmit, loading, error, setError } = useFormSubmit(values, async (v) => {
+  const { handleSubmit, loading, error } = useFormSubmit(values, async (v) => {
     const result = loginSchema.safeParse(v);
     const errors: ZodErrors = result.success ? {} : getZodFlattenedErrors(result.error);
 
