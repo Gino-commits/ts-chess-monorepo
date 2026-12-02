@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { request } from "../api/client.js";
+import { type RegisterData } from "@chess/shared";
 
 type User = { id: string; username: string; email: string };
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
   login: (identifier: string, password: string) => Promise<void>;
+  register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -34,6 +36,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(loggedUser);
   }
 
+  async function register(data: RegisterData) {
+    const newUser = await request<User>("/auth/register", {
+      body: data,
+      method: "POST",
+      credentials: "include",
+    });
+    setUser(newUser);
+  }
+
   async function logout() {
     await request<void>("/auth/logout", {
       method: "POST",
@@ -42,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }
 
-  return <AuthContext value={{ user, loading, login, logout }}>{children}</AuthContext>;
+  return <AuthContext value={{ user, loading, login, register, logout }}>{children}</AuthContext>;
 }
 
 export function useAuth() {
