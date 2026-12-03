@@ -24,7 +24,7 @@ type SquareProps = {
 };
 
 export default function Square({ isDark, piece, selected, lastMove, legalTarget, inCheck, rankLabel, fileLabel, onClick }: SquareProps) {
-  const className = [styles.square, isDark ? styles.dark : styles.light, lastMove && styles.lastMove, selected && styles.selected, inCheck && styles.check].filter(Boolean).join(" ");
+  const className = [styles.square, isDark ? styles.dark : styles.light, lastMove && styles.lastMove, selected && styles.selected, inCheck && styles.check, legalTarget && piece && styles.capturable].filter(Boolean).join(" ");
 
   return (
     <button type="button" className={className} onClick={onClick}>
@@ -38,7 +38,7 @@ export default function Square({ isDark, piece, selected, lastMove, legalTarget,
         </span>
       )}
 
-      {legalTarget && <span className={piece ? styles.capture : styles.dot} />}
+      {legalTarget && !piece && <span className={styles.dot} />}
     </button>
   );
 }

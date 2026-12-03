@@ -1,0 +1,49 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--text);
+  padding: 1rem;
+  background: var(--bg-elevated);
+}
+
+.boardArea {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: min(90vw, 560px);
+  container-type: inline-size;
+  border: 4px solid var(--board-frame);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.status {
+  margin: 0;
+  color: var(--text-h);
+  font-family: var(--sans);
+}
+
+.button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-family: var(--sans);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.button:active {
+  border-color: var(--accent-active);
+}
