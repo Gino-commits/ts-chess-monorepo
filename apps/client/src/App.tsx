@@ -4,6 +4,7 @@ import { useAuth } from "./context/AuthContext";
 
 const SignUpPage = lazy(() => import("./pages/SignUpPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
+const PracticePage = lazy(() => import("./pages/PracticePage"));
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -41,6 +42,14 @@ function App() {
             <PublicOnlyRoute>
               <SignUpPage />
             </PublicOnlyRoute>
+          }
+        />
+        <Route
+          path="/practice"
+          element={
+            <ProtectedRoute>
+              <PracticePage />
+            </ProtectedRoute>
           }
         />
       </Routes>
