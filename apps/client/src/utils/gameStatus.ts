@@ -10,7 +10,7 @@ export function getStatus(game: Chess): string {
   if (game.isInsufficientMaterial()) return "Draw by insufficient material";
   if (game.isThreefoldRepetition()) return "Draw by threefold repetition";
   if (game.isDrawByFiftyMoves()) return "Draw by the fifty-move rule";
-  if (game.isDraw()) return "Draw"; // por si chess.js agrega otro tipo de tablas
+  if (game.isDraw()) return "Draw";
 
   return `${turn} to move${game.inCheck() ? " (check)" : ""}`;
 }

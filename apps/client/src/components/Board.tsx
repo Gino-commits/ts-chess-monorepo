@@ -2,27 +2,20 @@ import { useMemo, useState } from "react";
 import { Chess, type Color, type PieceSymbol, type Square as SquareName } from "chess.js";
 import Square from "./Square";
 import styles from "./Board.module.css";
-import { getStatus } from "../utils/gameStatus";
 import { IconRepeat } from "@tabler/icons-react";
-
-type MoveInput = { from: SquareName; to: SquareName; promotion?: PieceSymbol };
+import type { MoveInput } from "../types/game";
 
 const FILES = "abcdefgh";
 
 type BoardProps = {
-  playerPov: Color;
+  game: Chess;
+  onMove: (move: MoveInput) => void;
+  playerPov?: Color;
 };
 
-export default function Board({ playerPov = "w" }: BoardProps) {
-  const [moves, setMoves] = useState<MoveInput[]>([]);
+export default function Board({ playerPov = "w", game, onMove }: BoardProps) {
   const [selected, setSelected] = useState<SquareName | null>(null);
   const [pov, setPov] = useState<Color>(playerPov);
-
-  const game = useMemo(() => {
-    const g = new Chess();
-    moves.forEach((m) => g.move(m));
-    return g;
-  }, [moves]);
 
   const lastMove = useMemo(() => {
     const history = game.history({ verbose: true });
@@ -36,7 +29,7 @@ export default function Board({ playerPov = "w" }: BoardProps) {
 
   function handleSquareClick(square: SquareName, piece: { color: Color } | null) {
     if (selected && legalTargets.has(square)) {
-      setMoves([...moves, { from: selected, to: square, promotion: "q" }]);
+      onMove({ from: selected, to: square, promotion: "q" });
       setSelected(null);
       return;
     }
@@ -52,8 +45,6 @@ export default function Board({ playerPov = "w" }: BoardProps) {
     if (pov == "w") setPov("b");
     else setPov("w");
   }
-
-  const status = getStatus(game);
 
   return (
     <div className={styles.wrapper}>
@@ -116,11 +107,10 @@ export default function Board({ playerPov = "w" }: BoardProps) {
               handleRotateClick(e);
             }}
           >
-            <IconRepeat />
+            <IconRepeat size={28} />
           </button>
         </div>
       </div>
-      <p className={styles.status}>{status}</p>
     </div>
   );
 }
