@@ -1,19 +1,11 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense, type ReactNode } from "react";
 import { useAuth } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const SignUpPage = lazy(() => import("./pages/SignUpPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const PracticePage = lazy(() => import("./pages/PracticePage"));
-
-function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
-
-  if (loading) return <p>Loading...</p>;
-  if (!user) return <Navigate to="/login" replace />;
-
-  return children;
-}
 
 function PublicOnlyRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -44,14 +36,10 @@ function App() {
             </PublicOnlyRoute>
           }
         />
-        <Route
-          path="/practice"
-          element={
-            <ProtectedRoute>
-              <PracticePage />
-            </ProtectedRoute>
-          }
-        />
+        {/* Protected Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/practice" element={<PracticePage />} />
+        </Route>
       </Routes>
     </Suspense>
   );
