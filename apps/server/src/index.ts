@@ -9,6 +9,7 @@ import { sessionMiddleware } from "./middlewares/session.middleware.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { connectRedis } from "./config/redis.js";
+import { initSockets } from "./sockets/index.js";
 
 const app = express();
 
@@ -27,3 +28,5 @@ app.use("/auth", authRouter);
 const server = app.listen(envs.PORT, () => {
   console.log(`Server listening on http://localhost:${envs.PORT}`);
 });
+
+initSockets(server);
