@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Chess, type Color, type Square as SquareName } from "chess.js";
 import Square from "./Square";
 import styles from "./Board.module.css";
 import { IconRepeat } from "@tabler/icons-react";
 import type { MoveInput } from "../types/game";
+import { socket } from "../lib/socket";
 
 const FILES = "abcdefgh";
 
@@ -14,6 +15,22 @@ type BoardProps = {
 };
 
 export default function Board({ playerPov = "w", game, onMove }: BoardProps) {
+  // Connection test
+  useEffect(() => {
+    const sendPing = () => {
+      socket.emit("ping", (res: { pong: boolean; userId: string }) => {
+        console.log("pong", res);
+      });
+    };
+
+    if (socket.connected) sendPing();
+    socket.on("connect", sendPing);
+
+    return () => {
+      socket.off("connect", sendPing);
+    };
+  }, []);
+
   const [selected, setSelected] = useState<SquareName | null>(null);
   const [pov, setPov] = useState<Color>(playerPov);
 
