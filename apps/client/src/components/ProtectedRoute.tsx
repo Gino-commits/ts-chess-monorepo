@@ -3,10 +3,10 @@ import { useAuth } from "../context/AuthContext";
 import { Navigate, Outlet } from "react-router-dom";
 import { type ReactNode } from "react";
 
-// function SocketConnection({ children }: { children: ReactNode }) {
-//   useSocketConnection();
-//   return children;
-// }
+function SocketConnection({ children }: { children: ReactNode }) {
+  useSocketConnection();
+  return children;
+}
 
 export default function ProtectedRoute() {
   const { user, loading } = useAuth();
@@ -15,8 +15,8 @@ export default function ProtectedRoute() {
   if (!user) return <Navigate to="/login" replace />;
 
   return (
-    // <SocketConnection>
-    <Outlet />
-    // </SocketConnection>
+    <SocketConnection>
+      <Outlet />
+    </SocketConnection>
   );
 }
