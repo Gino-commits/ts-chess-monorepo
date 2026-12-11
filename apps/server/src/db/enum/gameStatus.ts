@@ -1,1 +1,1 @@
-export const GAME_STATUS = ["in_progress", "completed"] as const;
+export const GAME_STATUS = ["waiting", "in_progress", "completed"] as const;

@@ -9,14 +9,8 @@ export const gamesTable = snakeCase.table("games", (t) => ({
     .varchar({ length: 36 })
     .primaryKey()
     .$defaultFn(() => uuid()),
-  whiteId: t
-    .varchar({ length: 36 })
-    .references(() => users.id, { onDelete: "restrict" })
-    .notNull(),
-  blackId: t
-    .varchar({ length: 36 })
-    .references(() => users.id, { onDelete: "restrict" })
-    .notNull(),
+  whiteId: t.varchar({ length: 36 }).references(() => users.id, { onDelete: "restrict" }),
+  blackId: t.varchar({ length: 36 }).references(() => users.id, { onDelete: "restrict" }),
   status: t.mysqlEnum(GAME_STATUS).default("in_progress").notNull(),
   result: t.mysqlEnum(GAME_RESULT),
   pgn: t.text(),
