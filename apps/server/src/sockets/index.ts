@@ -25,6 +25,7 @@ export function initSockets(httpServer: HttpServer) {
   io.on("connection", (socket) => {
     console.log(`socket conectado: user ${socket.data.userId}`);
 
+    // Handlers
     registerSystemHandlers(io, socket);
 
     socket.on("disconnect", (reason) => {
