@@ -1,7 +1,22 @@
+import type { PublicGame } from "../schemas/game.schema.js";
+
+export type SyncResponse = { ok: true; game: PublicGame; isPlayer: boolean } | { ok: false; error: "INVALID_PAYLOAD" | "NOT_FOUND" | "INTERNAL_ERROR" };
+
+export type JoinResponse =
+  | { ok: true; game: PublicGame }
+  | {
+      ok: false;
+      error: "INVALID_PAYLOAD" | "NOT_FOUND" | "NOT_AVAILABLE" | "ALREADY_IN_GAME" | "INTERNAL_ERROR";
+    };
+
 export interface ClientToServerEvents {
   ping: (cb: (res: { pong: boolean; userId: string }) => void) => void;
+  "game:sync": (payload: { gameId: string }, cb: (res: SyncResponse) => void) => void;
+  "game:join": (payload: { gameId: string }, cb: (res: JoinResponse) => void) => void;
 }
-export interface ServerToClientEvents {}
+export interface ServerToClientEvents {
+  "game:started": (game: PublicGame) => void;
+}
 export interface SocketData {
   userId: string;
 }
