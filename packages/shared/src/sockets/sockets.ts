@@ -1,9 +1,11 @@
 import type { PublicGame } from "../schemas/game.schema.js";
 
-export type SyncResponse = { ok: true; game: PublicGame; isPlayer: boolean } | { ok: false; error: "INVALID_PAYLOAD" | "NOT_FOUND" | "INTERNAL_ERROR" };
+type Color = "w" | "b";
+
+export type SyncResponse = { ok: true; game: PublicGame; isPlayer: boolean; color: Color } | { ok: false; error: "INVALID_PAYLOAD" | "NOT_FOUND" | "INTERNAL_ERROR" };
 
 export type JoinResponse =
-  | { ok: true; game: PublicGame }
+  | { ok: true; game: PublicGame; color: Color }
   | {
       ok: false;
       error: "INVALID_PAYLOAD" | "NOT_FOUND" | "NOT_AVAILABLE" | "ALREADY_IN_GAME" | "INTERNAL_ERROR";

@@ -3,7 +3,7 @@ import { createGameSchema } from "@chess/shared";
 import { getZodFlattenedErrors } from "@chess/shared";
 import { GameModel } from "../models/game.model.js";
 
-export class gameController {
+export class GameController {
   static create: RequestHandler = async (req, res) => {
     const parsed = createGameSchema.safeParse(req.body);
     if (!parsed.success) {

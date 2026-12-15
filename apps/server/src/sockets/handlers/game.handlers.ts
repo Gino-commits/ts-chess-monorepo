@@ -3,6 +3,8 @@ import { GameModel } from "../../models/game.model.js";
 import { gameIdSchema } from "@chess/shared";
 import { toPublicGame } from "../../utils/games.js";
 
+type Color = "w" | "b";
+
 export function registerGameHandlers(io: AppServer, socket: AppSocket) {
   socket.on("game:sync", async (payload, cb) => {
     if (typeof cb !== "function") return;
@@ -19,7 +21,12 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       if (isPlayer) {
         await socket.join(parsed.data.gameId);
       }
-      cb({ ok: true, game: toPublicGame(game), isPlayer });
+
+      let color: Color;
+      if (game.whiteId === userId) color = "w";
+      else color = "b";
+
+      cb({ ok: true, game: toPublicGame(game), isPlayer, color });
     } catch (error) {
       console.error(error);
       cb({ ok: false, error: "INTERNAL_ERROR" });
@@ -41,10 +48,14 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       }
 
       await socket.join(gameId);
+      let color: Color;
+
+      if (result.game.whiteId === socket.data.userId) color = "w";
+      else color = "b";
 
       if (result.status === "JOINED") io.to(gameId).emit("game:started", toPublicGame(result.game));
 
-      cb({ ok: true, game: toPublicGame(result.game) });
+      cb({ ok: true, game: toPublicGame(result.game), color });
     } catch (error) {
       console.error(error);
       cb({ ok: false, error: "INTERNAL_ERROR" });
