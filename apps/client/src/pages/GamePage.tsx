@@ -1,0 +1,120 @@
+import { useState, useMemo, useEffect } from "react";
+import { Chess } from "chess.js";
+import type { MoveInput } from "../types/game";
+import { getStatus } from "../utils/gameStatus";
+import GameLayout from "../components/GameLayout";
+import Board from "../components/Board";
+import styles from "./PracticePage.module.css";
+import { socket } from "../lib/socket";
+import { useParams } from "react-router-dom";
+
+type Seat = "loading" | "player" | "open" | "full" | "unavailable";
+
+export default function GamePage() {
+  const { gameId } = useParams<{ gameId: string }>();
+  const [moves, setMoves] = useState<MoveInput[]>([]);
+  const [color, setColor] = useState<"w" | "b">("w");
+  const [error, setError] = useState<string | null>(null);
+  const [seat, setSeat] = useState<Seat>("loading");
+
+  const game = useMemo(() => {
+    const g = new Chess();
+    moves.forEach((m) => g.move(m));
+    return g;
+  }, [moves]);
+
+  const status = getStatus(game);
+
+  useEffect(() => {
+    if (!gameId) return;
+    let cancelled = false;
+
+    function sync() {
+      socket.emit("game:sync", { gameId: gameId! }, (res) => {
+        if (cancelled) return;
+
+        console.log(res);
+        if (!res.ok) {
+          setSeat("unavailable");
+          setError(res.error === "INTERNAL_ERROR" ? "Something went wrong in the server, wait some minutes before retry" : "Invalid link");
+          return;
+        }
+
+        setError(null);
+        if (res.isPlayer) {
+          setColor(res.color);
+          setSeat("player");
+        } else {
+          const isFull = res.game.whiteId !== null && res.game.blackId !== null;
+          setSeat(isFull ? "full" : "open");
+        }
+      });
+    }
+
+    socket.on("connect", sync);
+    if (socket.connected) sync();
+
+    return () => {
+      cancelled = true;
+      socket.off("connect", sync);
+    };
+  }, [gameId]);
+
+  function handleJoin() {
+    if (!gameId) return;
+    setError(null);
+    socket.emit("game:join", { gameId }, (res) => {
+      if (!res.ok) {
+        switch (res.error) {
+          case "ALREADY_IN_GAME":
+            setError("You are already in a game, you can't join this.");
+            return;
+          case "INVALID_PAYLOAD":
+            setError("Invalid link");
+            return;
+          case "NOT_FOUND":
+            setError("Invalid link");
+            return;
+          case "NOT_AVAILABLE":
+            setSeat("full");
+            setError("The game is already full");
+            return;
+          case "INTERNAL_ERROR":
+            setError("Something went wrong in the server, wait some minutes before retry");
+            return;
+          default:
+            setError("Something went wrong. Unknown error");
+            return;
+        }
+      }
+
+      setColor(res.color);
+      setSeat("player");
+    });
+  }
+
+  function handleMove(m: MoveInput) {
+    if (seat !== "player" || game.turn() !== color) return;
+    setMoves((prev) => [...prev, m]);
+  }
+
+  return (
+    <GameLayout
+      board={<Board key={0} game={game} onMove={handleMove} playerPov={color} />}
+      sidebar={
+        <>
+          {(seat === "open" || seat === "full") && (
+            <button type="button" className={styles.button} onClick={handleJoin} disabled={seat === "full"}>
+              {seat === "full" ? "The game is full" : "Join"}
+            </button>
+          )}
+          {/* <button type="button" className={styles.button} onClick={}>
+            Surrender
+          </button> */}
+          {error && <p>{error}</p>}
+        </>
+      }
+      status={status}
+    />
+  );
+}
