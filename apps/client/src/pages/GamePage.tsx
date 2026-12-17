@@ -7,7 +7,9 @@ import Board from "../components/Board";
 import styles from "./PracticePage.module.css";
 import { socket } from "../lib/socket";
 import { useParams } from "react-router-dom";
-import { type GameResult } from "@chess/shared";
+import { type GameResult, type PublicGame } from "@chess/shared";
+
+type GameState = "waiting" | "in_progress" | GameResult;
 
 type Seat = "loading" | "player" | "open" | "full" | "unavailable";
 
@@ -17,7 +19,7 @@ export default function GamePage() {
   const [color, setColor] = useState<"w" | "b">("w");
   const [error, setError] = useState<string | null>(null);
   const [seat, setSeat] = useState<Seat>("loading");
-  const [result, setResult] = useState<GameResult | null>(null);
+  const [state, setState] = useState<GameState | null>(null);
 
   const game = useMemo(() => {
     const g = new Chess();
@@ -41,30 +43,40 @@ export default function GamePage() {
           setError(res.error === "INTERNAL_ERROR" ? "Something went wrong in the server, wait some minutes before retry" : "Invalid link");
           return;
         }
-
+        const isFull = res.game.whiteId !== null && res.game.blackId !== null;
+        console.log(res.color);
         setError(null);
         if (res.isPlayer) {
           setColor(res.color);
           setSeat("player");
+          setState(isFull ? "in_progress" : "waiting");
         } else {
-          const isFull = res.game.whiteId !== null && res.game.blackId !== null;
           setSeat(isFull ? "full" : "open");
         }
       });
     }
 
+    function onGameStarted(game: PublicGame) {
+      setState("in_progress");
+      sync();
+    }
+
     function onGameOver(result: GameResult) {
-      setResult(result);
+      setState(result);
     }
 
     socket.on("connect", sync);
     if (socket.connected) sync();
+
+    socket.on("game:started", sync);
 
     socket.on("game:over", onGameOver);
 
     return () => {
       cancelled = true;
       socket.off("connect", sync);
+      socket.off("game:over", onGameOver);
+      socket.off("game:started", onGameStarted);
     };
   }, [gameId]);
 
@@ -128,7 +140,7 @@ export default function GamePage() {
             </button>
           )}
           {error && <p>{error}</p>}
-          {result && <p>{result}</p>}
+          {state && <p>{state}</p>}
         </>
       }
       status={status}

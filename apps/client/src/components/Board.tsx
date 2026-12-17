@@ -15,7 +15,8 @@ type BoardProps = {
 
 export default function Board({ playerPov = "w", game, onMove }: BoardProps) {
   const [selected, setSelected] = useState<SquareName | null>(null);
-  const [pov, setPov] = useState<Color>(playerPov);
+  const [flipped, setFlipped] = useState(false);
+  const pov: Color = flipped ? (playerPov === "w" ? "b" : "w") : playerPov;
 
   const lastMove = useMemo(() => {
     const history = game.history({ verbose: true });
@@ -42,8 +43,7 @@ export default function Board({ playerPov = "w", game, onMove }: BoardProps) {
 
   function handleRotateClick(e: React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
-    if (pov == "w") setPov("b");
-    else setPov("w");
+    setFlipped((f) => !f);
   }
 
   return (
