@@ -7,6 +7,7 @@ import Board from "../components/Board";
 import styles from "./PracticePage.module.css";
 import { socket } from "../lib/socket";
 import { useParams } from "react-router-dom";
+import { type GameResult } from "@chess/shared";
 
 type Seat = "loading" | "player" | "open" | "full" | "unavailable";
 
@@ -16,6 +17,7 @@ export default function GamePage() {
   const [color, setColor] = useState<"w" | "b">("w");
   const [error, setError] = useState<string | null>(null);
   const [seat, setSeat] = useState<Seat>("loading");
+  const [result, setResult] = useState<GameResult | null>(null);
 
   const game = useMemo(() => {
     const g = new Chess();
@@ -51,8 +53,14 @@ export default function GamePage() {
       });
     }
 
+    function onGameOver(result: GameResult) {
+      setResult(result);
+    }
+
     socket.on("connect", sync);
     if (socket.connected) sync();
+
+    socket.on("game:over", onGameOver);
 
     return () => {
       cancelled = true;
@@ -98,6 +106,12 @@ export default function GamePage() {
     setMoves((prev) => [...prev, m]);
   }
 
+  function handleResign() {
+    socket.emit("game:resign", (res) => {
+      if (!res.ok && res.error === "INTERNAL_ERROR") setError("Something went wrong in the server");
+    });
+  }
+
   return (
     <GameLayout
       board={<Board key={0} game={game} onMove={handleMove} playerPov={color} />}
@@ -108,10 +122,13 @@ export default function GamePage() {
               {seat === "full" ? "The game is full" : "Join"}
             </button>
           )}
-          {/* <button type="button" className={styles.button} onClick={}>
-            Surrender
-          </button> */}
+          {seat === "player" && (
+            <button type="button" className={styles.button} onClick={handleResign}>
+              Resign
+            </button>
+          )}
           {error && <p>{error}</p>}
+          {result && <p>{result}</p>}
         </>
       }
       status={status}

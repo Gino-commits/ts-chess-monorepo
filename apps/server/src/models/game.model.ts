@@ -25,6 +25,8 @@ type JoinResult =
   | { status: "NOT_AVAILABLE" }
   | { status: "ALREADY_IN_GAME" };
 
+type ResignResult = { status: "SUCCESS"; id: string; color: "w" | "b" } | { status: "NOT_FOUND" };
+
 export class GameModel {
   static create = async ({ playerId, color }: CreateParams): Promise<CreateResult> => {
     const side = color ?? (Math.random() < 0.5 ? "w" : "b");
@@ -100,6 +102,30 @@ export class GameModel {
         status: "JOINED",
         game: { ...game, [slot]: playerId, status: "in_progress" },
       };
+    });
+  };
+
+  static resign = async ({ playerId }: { playerId: string }) => {
+    return db.transaction(async (tx): Promise<ResignResult> => {
+      await tx.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, playerId)).for("update");
+
+      const [game] = await tx
+        .select()
+        .from(gamesTable)
+        .where(and(or(eq(gamesTable.whiteId, playerId), eq(gamesTable.blackId, playerId)), eq(gamesTable.status, "in_progress")));
+      if (!game) return { status: "NOT_FOUND" };
+
+      const color = game.whiteId === playerId ? "w" : "b";
+
+      await tx
+        .update(gamesTable)
+        .set({
+          status: "completed",
+          result: color === "w" ? "w_surrender" : "b_surrender",
+        })
+        .where(eq(gamesTable.id, game.id));
+
+      return { status: "SUCCESS", id: game.id, color };
     });
   };
 }

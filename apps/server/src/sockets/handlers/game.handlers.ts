@@ -61,4 +61,17 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       cb({ ok: false, error: "INTERNAL_ERROR" });
     }
   });
+
+  socket.on("game:resign", async (cb) => {
+    if (typeof cb !== "function") return;
+    try {
+      const result = await GameModel.resign({ playerId: socket.data.userId });
+      if (result.status === "NOT_FOUND") return cb({ ok: false, error: "NOT_FOUND" });
+      io.to(result.id).emit("game:over", result.color === "w" ? "w_surrender" : "b_surrender");
+      return cb({ ok: true });
+    } catch (error) {
+      console.error(error);
+      cb({ ok: false, error: "INTERNAL_ERROR" });
+    }
+  });
 }
