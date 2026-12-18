@@ -2,6 +2,7 @@ import type { AppServer, AppSocket } from "../types.js";
 import { GameModel } from "../../models/game.model.js";
 import { gameIdSchema } from "@chess/shared";
 import { toPublicGame, toGameView } from "../../utils/games.js";
+import { GameService } from "../../services/game.service.js";
 
 type Color = "w" | "b";
 
@@ -45,7 +46,7 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
     const { gameId } = parsed.data;
 
     try {
-      const result = await GameModel.join({ gameId, playerId: socket.data.userId });
+      const result = await GameService.join({ gameId, playerId: socket.data.userId });
 
       if (result.status !== "JOINED" && result.status !== "ALREADY_PLAYER") {
         return cb({ ok: false, error: result.status });
