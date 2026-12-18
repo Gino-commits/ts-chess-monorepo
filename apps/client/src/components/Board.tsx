@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { Chess, type Color, type Square as SquareName } from "chess.js";
 import Square from "./Square";
 import styles from "./Board.module.css";

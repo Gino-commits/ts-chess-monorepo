@@ -1,7 +1,5 @@
 import type { PublicGame } from "../schemas/game.schema.js";
-import type { GameResult } from "../types/games.js";
-
-type Color = "w" | "b";
+import type { GameResult, Color } from "../types/games.js";
 
 export type SyncResponse = { ok: true; game: PublicGame; isPlayer: boolean; color: Color } | { ok: false; error: "INVALID_PAYLOAD" | "NOT_FOUND" | "INTERNAL_ERROR" };
 

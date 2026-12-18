@@ -1,8 +1,7 @@
 import { snakeCase } from "drizzle-orm/mysql-core";
 import { uuidv7 as uuid } from "uuidv7";
 import { usersTable as users } from "./users.js";
-import { GAME_STATUS } from "../enum/gameStatus.js";
-import { GAME_RESULT } from "@chess/shared";
+import { GAME_RESULT, GAME_STATUS } from "@chess/shared";
 
 export const gamesTable = snakeCase.table("games", (t) => ({
   id: t

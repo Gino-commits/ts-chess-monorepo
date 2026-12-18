@@ -56,11 +56,6 @@ export default function GamePage() {
       });
     }
 
-    function onGameStarted(game: PublicGame) {
-      setState("in_progress");
-      sync();
-    }
-
     function onGameOver(result: GameResult) {
       setState(result);
     }
@@ -76,7 +71,6 @@ export default function GamePage() {
       cancelled = true;
       socket.off("connect", sync);
       socket.off("game:over", onGameOver);
-      socket.off("game:started", onGameStarted);
     };
   }, [gameId]);
 
