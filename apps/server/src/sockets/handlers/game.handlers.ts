@@ -1,7 +1,7 @@
 import type { AppServer, AppSocket } from "../types.js";
 import { GameModel } from "../../models/game.model.js";
 import { gameIdSchema } from "@chess/shared";
-import { toPublicGame } from "../../utils/games.js";
+import { toPublicGame, toGameView } from "../../utils/games.js";
 
 type Color = "w" | "b";
 
@@ -12,21 +12,25 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
     const parsed = gameIdSchema.safeParse(payload);
     if (!parsed.success) return cb({ ok: false, error: "INVALID_PAYLOAD" });
     try {
-      let game = await GameModel.findById(parsed.data.gameId);
+      const { gameId } = parsed.data;
+      const game = await GameModel.findById(gameId);
       if (!game) return cb({ ok: false, error: "NOT_FOUND" });
 
       const userId = socket.data.userId;
-      const isPlayer = game.whiteId === userId || game.blackId === userId;
+      const color: Color | null = game.whiteId === userId ? "w" : game.blackId === userId ? "b" : null;
 
-      if (isPlayer) {
-        await socket.join(parsed.data.gameId);
+      if (color) {
+        await socket.join(`game:${gameId}`);
+        return cb({ ok: true, game: toPublicGame(game), color });
       }
 
-      let color: Color;
-      if (game.whiteId === userId) color = "w";
-      else color = "b";
+      const full = !!(game.whiteId && game.blackId);
 
-      cb({ ok: true, game: toPublicGame(game), isPlayer, color });
+      if (full) {
+        return cb({ ok: false, error: "FULL" });
+      }
+
+      return cb({ ok: true, game: toPublicGame(game), color: null });
     } catch (error) {
       console.error(error);
       cb({ ok: false, error: "INTERNAL_ERROR" });

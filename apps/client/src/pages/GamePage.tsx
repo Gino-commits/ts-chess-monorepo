@@ -40,13 +40,26 @@ export default function GamePage() {
         console.log(res);
         if (!res.ok) {
           setSeat("unavailable");
-          setError(res.error === "INTERNAL_ERROR" ? "Something went wrong in the server, wait some minutes before retry" : "Invalid link");
-          return;
+          switch (res.error) {
+            case "INTERNAL_ERROR":
+              setError("Something went wrong in the server, wait some minutes before retry");
+              return;
+            case "INVALID_PAYLOAD":
+            case "NOT_FOUND":
+              setError("Invalid link");
+              return;
+            case "FULL":
+              setError("The game is already full");
+              return;
+            default:
+              setError("Something went wrong. Unknown error");
+              return;
+          }
         }
         const isFull = res.game.whiteId !== null && res.game.blackId !== null;
         console.log(res.color);
         setError(null);
-        if (res.isPlayer) {
+        if (res.color) {
           setColor(res.color);
           setSeat("player");
           setState(isFull ? "in_progress" : "waiting");
