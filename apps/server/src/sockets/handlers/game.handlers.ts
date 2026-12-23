@@ -3,6 +3,7 @@ import { GameModel } from "../../models/game.model.js";
 import { gameIdSchema } from "@chess/shared";
 import { toPublicGame, toGameView } from "../../utils/games.js";
 import { GameService } from "../../services/game.service.js";
+import { LiveGameStore } from "../../stores/live-game.store.js";
 
 type Color = "w" | "b";
 
@@ -73,6 +74,7 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
     try {
       const result = await GameModel.resign({ playerId: socket.data.userId });
       if (result.status === "NOT_FOUND") return cb({ ok: false, error: "NOT_FOUND" });
+      LiveGameStore.remove(result.id);
       io.to(result.id).emit("game:over", result.color === "w" ? "w_surrender" : "b_surrender");
       return cb({ ok: true });
     } catch (error) {
