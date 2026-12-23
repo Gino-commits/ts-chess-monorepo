@@ -22,7 +22,8 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
 
       if (color) {
         await socket.join(`game:${gameId}`);
-        return cb({ ok: true, game: toPublicGame(game), color });
+        const live = await GameService.getLiveView(game);
+        return cb({ ok: true, game: toPublicGame(game), live, color });
       }
 
       const full = !!(game.whiteId && game.blackId);
@@ -31,7 +32,7 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
         return cb({ ok: false, error: "FULL" });
       }
 
-      return cb({ ok: true, game: toPublicGame(game), color: null });
+      return cb({ ok: true, game: toPublicGame(game), live: null, color: null });
     } catch (error) {
       console.error(error);
       cb({ ok: false, error: "INTERNAL_ERROR" });
@@ -79,4 +80,6 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       cb({ ok: false, error: "INTERNAL_ERROR" });
     }
   });
+
+  //  socket.on("game:move", (cb) => {});
 }

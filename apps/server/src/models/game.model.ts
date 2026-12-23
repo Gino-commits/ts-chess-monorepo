@@ -11,7 +11,7 @@ const isActive = (s: string): s is ActiveStatus => (ACTIVE_STATUSES as readonly 
 
 type Game = typeof gamesTable.$inferSelect;
 
-type JoinParams = { gameId: string; playerId: string };
+export type JoinParams = { gameId: string; playerId: string };
 type JoinResult =
   | {
       status: "JOINED";
