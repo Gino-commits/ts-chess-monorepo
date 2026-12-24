@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Chess } from "chess.js";
 import { getStatus } from "../utils/gameStatus";
 import GameLayout from "../components/GameLayout";
@@ -6,7 +6,9 @@ import Board from "../components/Board";
 import styles from "./PracticePage.module.css";
 import { socket } from "../lib/socket";
 import { useParams } from "react-router-dom";
-import { type GameResult, type Movement, type PublicGame } from "@chess/shared";
+import { type GameResult, type MoveEvent, type Movement, type PublicGame } from "@chess/shared";
+import { request, ApiError } from "../api/client";
+import { sleep } from "../utils/sleep";
 
 type GameState = "waiting" | "in_progress" | GameResult;
 
@@ -19,6 +21,49 @@ export default function GamePage() {
   const [error, setError] = useState<string | null>(null);
   const [seat, setSeat] = useState<Seat>("loading");
   const [state, setState] = useState<GameState | null>(null);
+  const pendingRef = useRef(false);
+  let cancelled = false;
+  const movesRef = useRef(moves);
+
+  useEffect(() => {
+    movesRef.current = moves;
+  }, [moves]);
+
+  const sync = useCallback(() => {
+    socket.emit("game:sync", { gameId: gameId! }, (res) => {
+      if (cancelled) return;
+
+      console.log(res);
+      if (!res.ok) {
+        setSeat("unavailable");
+        switch (res.error) {
+          case "INTERNAL_ERROR":
+            setError("Something went wrong in the server, wait some minutes before retry");
+            return;
+          case "INVALID_PAYLOAD":
+          case "NOT_FOUND":
+            setError("Invalid link");
+            return;
+          case "FULL":
+            setError("The game is already full");
+            return;
+          default:
+            setError("Something went wrong. Unknown error");
+            return;
+        }
+      }
+      const isFull = res.game.whiteId !== null && res.game.blackId !== null;
+      console.log(res.color);
+      setError(null);
+      if (res.color) {
+        setColor(res.color);
+        setSeat("player");
+        setState(isFull ? "in_progress" : "waiting");
+      } else {
+        setSeat(isFull ? "full" : "open");
+      }
+    });
+  }, [gameId]);
 
   const game = useMemo(() => {
     const g = new Chess();
@@ -35,57 +80,32 @@ export default function GamePage() {
     }
     let cancelled = false;
 
-    function sync() {
-      socket.emit("game:sync", { gameId: gameId! }, (res) => {
-        if (cancelled) return;
-
-        console.log(res);
-        if (!res.ok) {
-          setSeat("unavailable");
-          switch (res.error) {
-            case "INTERNAL_ERROR":
-              setError("Something went wrong in the server, wait some minutes before retry");
-              return;
-            case "INVALID_PAYLOAD":
-            case "NOT_FOUND":
-              setError("Invalid link");
-              return;
-            case "FULL":
-              setError("The game is already full");
-              return;
-            default:
-              setError("Something went wrong. Unknown error");
-              return;
-          }
-        }
-        const isFull = res.game.whiteId !== null && res.game.blackId !== null;
-        console.log(res.color);
-        setError(null);
-        if (res.color) {
-          setColor(res.color);
-          setSeat("player");
-          setState(isFull ? "in_progress" : "waiting");
-        } else {
-          setSeat(isFull ? "full" : "open");
-        }
-      });
-    }
-
     function onGameOver(result: GameResult) {
       setState(result);
+    }
+
+    function onGameMove(move: MoveEvent) {
+      const ply = movesRef.current.length;
+      if (move.ply <= ply) return;
+      if (ply != move.ply - 1) {
+        return sync();
+      }
+      setMoves((prev) => [...prev, move.movement]);
     }
 
     socket.on("connect", sync);
     if (socket.connected) sync();
 
     socket.on("game:started", sync);
-
     socket.on("game:over", onGameOver);
+    socket.on("game:move", onGameMove);
 
     return () => {
       cancelled = true;
       socket.off("connect", sync);
+      socket.on("game:started", sync);
       socket.off("game:over", onGameOver);
+      socket.off("game:move", onGameMove);
     };
   }, [gameId]);
 
@@ -122,9 +142,59 @@ export default function GamePage() {
     });
   }
 
-  function handleMove(m: Movement) {
-    if (seat !== "player" || game.turn() !== color) return;
+  const sendMove = async (move: Movement, attempt = 0) => {
+    if (!gameId) {
+      setError("Invalid link");
+      return false;
+    }
+    const res = await socket.timeout(5000).emitWithAck("game:move", { gameId, movement: move });
+    if (res.ok) return true;
+    switch (res.error) {
+      case "GAME_NOT_FOUND":
+        break;
+      case "INTERNAL_ERROR":
+        setError("Something went wrong in the server");
+        break;
+      case "INVALID_MOVEMENT":
+        setError("Invalid movement");
+        break;
+      case "NOT_YOUR_TURN":
+        setError("Not your turn");
+        break;
+      case "NOT_PLAYER":
+        setError("You have not joined this game");
+        break;
+      case "GAME_BUSY":
+        if (attempt < 3) {
+          await sleep(150 * (attempt + 1));
+          return sendMove(move, attempt + 1);
+        }
+        break;
+      default:
+        setError("Something went wrong");
+    }
+    return false;
+  };
+
+  async function handleMove(m: Movement) {
+    if (pendingRef.current || seat !== "player" || game.turn() !== color) return;
+    if (!gameId) {
+      setError("Invalid link");
+      return;
+    }
+
+    pendingRef.current = true;
+
     setMoves((prev) => [...prev, m]);
+    try {
+      if (!(await sendMove(m))) sync();
+    } catch (error) {
+      console.error(error);
+      setError("The server did not respond");
+      sync();
+    } finally {
+      pendingRef.current = false;
+    }
   }
 
   function handleResign() {

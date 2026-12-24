@@ -22,8 +22,9 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       const color: Color | null = game.whiteId === userId ? "w" : game.blackId === userId ? "b" : null;
 
       if (color) {
+        let live = null;
         await socket.join(`game:${gameId}`);
-        const live = await GameService.getLiveView(game);
+        if (game.status === "in_progress") live = await GameService.getLiveView(game);
         return cb({ ok: true, game: toPublicGame(game), live, color });
       }
 
@@ -54,13 +55,13 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
         return cb({ ok: false, error: result.status });
       }
 
-      await socket.join(gameId);
+      await socket.join(`game:${gameId}`);
       let color: Color;
 
       if (result.game.whiteId === socket.data.userId) color = "w";
       else color = "b";
 
-      if (result.status === "JOINED") io.to(gameId).emit("game:started", toPublicGame(result.game));
+      if (result.status === "JOINED") io.to(`game:${gameId}`).emit("game:started", toPublicGame(result.game));
 
       cb({ ok: true, game: toPublicGame(result.game), color });
     } catch (error) {
@@ -75,7 +76,7 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       const result = await GameModel.resign({ playerId: socket.data.userId });
       if (result.status === "NOT_FOUND") return cb({ ok: false, error: "NOT_FOUND" });
       LiveGameStore.remove(result.id);
-      io.to(result.id).emit("game:over", result.color === "w" ? "w_surrender" : "b_surrender");
+      io.to(`game:${result.id}`).emit("game:over", result.color === "w" ? "w_surrender" : "b_surrender");
       return cb({ ok: true });
     } catch (error) {
       console.error(error);
@@ -103,7 +104,7 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
 
       const { from, to, promotion } = movement;
 
-      io.to(gameId).emit("game:move", { fen: game.fen, movement: { from, to, ...(promotion && { promotion }) }, turn: game.turn, san: result.san, ply: game.moves.length });
+      io.to(`game:${gameId}`).emit("game:move", { fen: game.fen, movement: { from, to, ...(promotion && { promotion }) }, turn: game.turn, san: result.san, ply: game.moves.length });
 
       return cb({ ok: true });
     } catch (error) {
