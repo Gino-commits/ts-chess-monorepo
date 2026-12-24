@@ -6,6 +6,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 const SignUpPage = lazy(() => import("./pages/SignUpPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const PracticePage = lazy(() => import("./pages/PracticePage"));
+const HomePage = lazy(() => import("./pages/HomePage"));
+const GameRoute = lazy(() => import("./pages/GameRoute"));
 
 function PublicOnlyRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -39,6 +41,8 @@ function App() {
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/practice" element={<PracticePage />} />
+          <Route path="/home" element={<HomePage />} />
+          <Route path="/games/:gameId" element={<GameRoute />} />
         </Route>
       </Routes>
     </Suspense>

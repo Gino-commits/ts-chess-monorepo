@@ -1,22 +1,15 @@
 import { snakeCase } from "drizzle-orm/mysql-core";
 import { uuidv7 as uuid } from "uuidv7";
-import { usersTable as users } from "./users";
-import { GAME_STATUS } from "../enum/gameStatus";
-import { GAME_RESULT } from "../enum/gameResult";
+import { usersTable as users } from "./users.js";
+import { GAME_RESULT, GAME_STATUS } from "@chess/shared";
 
 export const gamesTable = snakeCase.table("games", (t) => ({
   id: t
     .varchar({ length: 36 })
     .primaryKey()
     .$defaultFn(() => uuid()),
-  whiteId: t
-    .varchar({ length: 36 })
-    .references(() => users.id, { onDelete: "restrict" })
-    .notNull(),
-  blackId: t
-    .varchar({ length: 36 })
-    .references(() => users.id, { onDelete: "restrict" })
-    .notNull(),
+  whiteId: t.varchar({ length: 36 }).references(() => users.id, { onDelete: "restrict" }),
+  blackId: t.varchar({ length: 36 }).references(() => users.id, { onDelete: "restrict" }),
   status: t.mysqlEnum(GAME_STATUS).default("in_progress").notNull(),
   result: t.mysqlEnum(GAME_RESULT),
   pgn: t.text(),

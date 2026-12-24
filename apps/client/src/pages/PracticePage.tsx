@@ -2,12 +2,12 @@ import { useState, useMemo } from "react";
 import Board from "../components/Board";
 import GameLayout from "../components/GameLayout";
 import { Chess } from "chess.js";
-import type { MoveInput } from "../types/game";
 import { getStatus } from "../utils/gameStatus";
 import styles from "./PracticePage.module.css";
+import type { Movement } from "@chess/shared";
 
 export default function PracticePage() {
-  const [moves, setMoves] = useState<MoveInput[]>([]);
+  const [moves, setMoves] = useState<Movement[]>([]);
   const [gameKey, setGameKey] = useState(0);
 
   const game = useMemo(() => {
