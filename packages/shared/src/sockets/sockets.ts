@@ -1,5 +1,6 @@
 import type { PublicGame } from "../schemas/game.schema.js";
-import type { GameResult, Color, Movement, LiveView } from "../types/games.js";
+import type { GameResult, Color, LiveView } from "../types/games.js";
+import type { MovePayload, Movement } from "../schemas/game.schema.js";
 
 export type SyncResponse = { ok: true; game: PublicGame; live: LiveView | null; color: Color | null } | { ok: false; error: "INVALID_PAYLOAD" | "NOT_FOUND" | "INTERNAL_ERROR" | "FULL" | "NOT_JOINABLE" };
 
@@ -29,7 +30,7 @@ export interface ClientToServerEvents {
   "game:sync": (payload: { gameId: string }, cb: (res: SyncResponse) => void) => void;
   "game:join": (payload: { gameId: string }, cb: (res: JoinResponse) => void) => void;
   "game:resign": (cb: (res: ResignResponse) => void) => void;
-  "game:move": (payload: { gameId: string; movement: Movement }, cb: (res: MoveResponse) => void) => void;
+  "game:move": (payload: MovePayload, cb: (res: MoveResponse) => void) => void;
 }
 export interface ServerToClientEvents {
   "game:started": (game: PublicGame) => void;

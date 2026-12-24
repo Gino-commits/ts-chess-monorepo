@@ -1,7 +1,7 @@
 import type { AppServer, AppSocket } from "../types.js";
 import { GameModel } from "../../models/game.model.js";
-import { gameIdSchema } from "@chess/shared";
-import { toPublicGame, toGameView } from "../../utils/games.js";
+import { gameIdSchema, movePayloadSchema } from "@chess/shared";
+import { toPublicGame, toGameView, validateMovement } from "../../utils/games.js";
 import { GameService } from "../../services/game.service.js";
 import { LiveGameStore } from "../../stores/live-game.store.js";
 
@@ -83,5 +83,21 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
     }
   });
 
-  //  socket.on("game:move", (cb) => {});
+  socket.on("game:move", async (payload, cb) => {
+    const parsed = movePayloadSchema.safeParse(payload);
+    if (!parsed.success) return cb({ ok: false, error: "INVALID_PAYLOAD" });
+
+    const { gameId, movement } = parsed.data;
+    const userId = socket.data.userId;
+
+    try {
+      const result = await GameService.move({ userId, gameId, movement });
+      if (result.status !== "SUCCESS") return cb({ ok: false, error: result.status });
+
+      return cb({ ok: true });
+    } catch (error) {
+      console.error(error);
+      cb({ ok: false, error: "INTERNAL_ERROR" });
+    }
+  });
 }

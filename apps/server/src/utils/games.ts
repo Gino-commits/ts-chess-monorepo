@@ -1,5 +1,6 @@
-import type { PublicGame, GameView, LiveView } from "@chess/shared";
+import type { PublicGame, GameView, LiveView, Movement } from "@chess/shared";
 import type { LiveGame } from "../types/games.js";
+import { Chess } from "chess.js";
 
 export const toPublicGame = (game: PublicGame): PublicGame => ({
   id: game.id,
@@ -26,4 +27,14 @@ export const toLiveView = (game: LiveGame): LiveView => {
     moves: game.moves,
     turn: game.turn,
   };
+};
+
+export const validateMovement = (fen: string, movement: Movement) => {
+  try {
+    const chess = new Chess(fen);
+    chess.move(movement);
+    return true;
+  } catch (error) {
+    return false;
+  }
 };

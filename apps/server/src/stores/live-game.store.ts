@@ -51,6 +51,15 @@ export class LiveGameStore {
     });
   };
 
+  static update = async (id: string, changes: Partial<LiveGame>) => {
+    const current = await this.get(id);
+    if (!current) return null;
+
+    const updated: LiveGame = { ...current, ...changes };
+    await this.save(id, updated);
+    return updated;
+  };
+
   static remove = async (id: string) => {
     await redisClient.del(key(id));
   };

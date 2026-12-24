@@ -2,8 +2,10 @@ import { LiveGameStore } from "../stores/live-game.store.js";
 import { GameModel, type JoinParams } from "../models/game.model.js";
 import type { LiveGame, Game } from "../types/games.js";
 import { Chess } from "chess.js";
-import type { LiveView } from "@chess/shared";
-import { toLiveView } from "../utils/games.js";
+import type { LiveView, MoveError, Movement } from "@chess/shared";
+import { toLiveView, validateMovement } from "../utils/games.js";
+
+type MoveResponse = { status: MoveError } | { status: "SUCCESS"; game: LiveGame };
 
 export class GameService {
   static join = async (params: JoinParams) => {
@@ -57,5 +59,33 @@ export class GameService {
     }
 
     return null; // waiting: there is no board yet
+  };
+
+  static move = async ({ userId, gameId, movement }: { userId: string; gameId: string; movement: Movement }): Promise<MoveResponse> => {
+    const storedGame = await LiveGameStore.get(gameId);
+
+    if (!storedGame) return { status: "GAME_NOT_FOUND" };
+    const turnId = storedGame.turn === "w" ? storedGame.whiteId : storedGame.blackId;
+
+    if (storedGame.blackId != userId && storedGame.whiteId != userId) return { status: "NOT_PLAYER" };
+    if (turnId != userId) return { status: "NOT_YOUR_TURN" };
+
+    const validMovement = validateMovement(storedGame.fen, movement);
+
+    if (!validMovement) return { status: "INVALID_MOVEMENT" };
+
+    const chess = new Chess(storedGame.fen);
+
+    chess.move(movement);
+
+    const updated = await LiveGameStore.update(gameId, {
+      fen: chess.fen(),
+      moves: chess.moves(),
+      turn: chess.turn(),
+    });
+
+    if (!updated) return { status: "INTERNAL_ERROR" };
+
+    return { status: "SUCCESS", game: updated };
   };
 }
