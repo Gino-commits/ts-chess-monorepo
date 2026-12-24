@@ -1,13 +1,12 @@
 import { useState, useMemo, useEffect } from "react";
 import { Chess } from "chess.js";
-import type { MoveInput } from "../types/game";
 import { getStatus } from "../utils/gameStatus";
 import GameLayout from "../components/GameLayout";
 import Board from "../components/Board";
 import styles from "./PracticePage.module.css";
 import { socket } from "../lib/socket";
 import { useParams } from "react-router-dom";
-import { type GameResult, type PublicGame } from "@chess/shared";
+import { type GameResult, type Movement, type PublicGame } from "@chess/shared";
 
 type GameState = "waiting" | "in_progress" | GameResult;
 
@@ -15,7 +14,7 @@ type Seat = "loading" | "player" | "open" | "full" | "unavailable";
 
 export default function GamePage() {
   const { gameId } = useParams<{ gameId: string }>();
-  const [moves, setMoves] = useState<MoveInput[]>([]);
+  const [moves, setMoves] = useState<Movement[]>([]);
   const [color, setColor] = useState<"w" | "b">("w");
   const [error, setError] = useState<string | null>(null);
   const [seat, setSeat] = useState<Seat>("loading");
@@ -30,7 +29,10 @@ export default function GamePage() {
   const status = getStatus(game);
 
   useEffect(() => {
-    if (!gameId) return;
+    if (!gameId) {
+      setError("Invalid link");
+      return;
+    }
     let cancelled = false;
 
     function sync() {
@@ -120,7 +122,7 @@ export default function GamePage() {
     });
   }
 
-  function handleMove(m: MoveInput) {
+  function handleMove(m: Movement) {
     if (seat !== "player" || game.turn() !== color) return;
     setMoves((prev) => [...prev, m]);
   }

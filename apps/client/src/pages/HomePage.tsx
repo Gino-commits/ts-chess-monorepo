@@ -1,15 +1,15 @@
 import { useState, useMemo } from "react";
 import { Chess } from "chess.js";
-import type { MoveInput } from "../types/game";
 import { getStatus } from "../utils/gameStatus";
 import GameLayout from "../components/GameLayout";
 import Board from "../components/Board";
 import styles from "./PracticePage.module.css";
 import { ApiError, request } from "../api/client";
 import { useNavigate } from "react-router-dom";
+import type { Movement } from "@chess/shared";
 
 export default function HomePage() {
-  const [moves, setMoves] = useState<MoveInput[]>([]);
+  const [moves, setMoves] = useState<Movement[]>([]);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
