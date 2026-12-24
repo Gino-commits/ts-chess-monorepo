@@ -5,7 +5,7 @@ import { Chess } from "chess.js";
 import type { LiveView, MoveError, Movement } from "@chess/shared";
 import { toLiveView, validateMovement } from "../utils/games.js";
 
-type MoveResponse = { status: MoveError } | { status: "SUCCESS"; game: LiveGame };
+type MoveResponse = { status: MoveError } | { status: "SUCCESS"; game: LiveGame; san: string };
 
 export class GameService {
   static join = async (params: JoinParams) => {
@@ -76,16 +76,16 @@ export class GameService {
 
     const chess = new Chess(storedGame.fen);
 
-    chess.move(movement);
+    const move = chess.move(movement);
 
     const updated = await LiveGameStore.update(gameId, {
       fen: chess.fen(),
-      moves: chess.moves(),
+      moves: [...storedGame.moves, move.san],
       turn: chess.turn(),
     });
 
     if (!updated) return { status: "INTERNAL_ERROR" };
 
-    return { status: "SUCCESS", game: updated };
+    return { status: "SUCCESS", game: updated, san: move.san };
   };
 }

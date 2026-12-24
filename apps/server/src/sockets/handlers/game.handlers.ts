@@ -91,8 +91,19 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
     const userId = socket.data.userId;
 
     try {
-      const result = await GameService.move({ userId, gameId, movement });
+      const storeResult = await LiveGameStore.withLock(gameId, () => GameService.move({ userId, gameId, movement }));
+
+      if (storeResult.locked) return cb({ ok: false, error: "GAME_BUSY" });
+
+      const result = storeResult.value;
+
       if (result.status !== "SUCCESS") return cb({ ok: false, error: result.status });
+
+      const { game } = result;
+
+      const { from, to, promotion } = movement;
+
+      io.to(gameId).emit("game:move", { fen: game.fen, movement: { from, to, ...(promotion && { promotion }) }, turn: game.turn, san: result.san, ply: game.moves.length });
 
       return cb({ ok: true });
     } catch (error) {

@@ -13,6 +13,8 @@ type CreateParams = {
 const TTL_SECONDS = 60 * 60 * 24;
 const key = (id: string) => `game:${id}`;
 
+const busyGames = new Set<string>();
+
 export class LiveGameStore {
   static create = async ({ id, blackId, whiteId /*initialTimeMs, clockStartedAt = Date.now()*/ }: CreateParams) => {
     const game: LiveGame = {
@@ -62,5 +64,16 @@ export class LiveGameStore {
 
   static remove = async (id: string) => {
     await redisClient.del(key(id));
+  };
+
+  static withLock = async <T>(id: string, task: () => Promise<T>) => {
+    if (busyGames.has(id)) return { locked: true } as const;
+
+    busyGames.add(id);
+    try {
+      return { locked: false, value: await task() } as const;
+    } finally {
+      busyGames.delete(id);
+    }
   };
 }

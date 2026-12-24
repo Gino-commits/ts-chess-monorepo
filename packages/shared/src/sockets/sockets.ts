@@ -13,7 +13,7 @@ export type JoinResponse =
 
 export type ResignResponse = { ok: true } | { ok: false; error: "NOT_FOUND" | "INTERNAL_ERROR" };
 
-export type MoveError = "INVALID_PAYLOAD" | "GAME_NOT_FOUND" | "NOT_PLAYER" | "NOT_YOUR_TURN" | "INVALID_MOVEMENT" | "INTERNAL_ERROR";
+export type MoveError = "INVALID_PAYLOAD" | "GAME_NOT_FOUND" | "NOT_PLAYER" | "NOT_YOUR_TURN" | "INVALID_MOVEMENT" | "INTERNAL_ERROR" | "GAME_BUSY";
 
 export type MoveResponse = { ok: true } | { ok: false; error: MoveError };
 
