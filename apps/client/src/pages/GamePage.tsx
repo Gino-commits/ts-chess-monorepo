@@ -175,7 +175,7 @@ export default function GamePage() {
   };
 
   async function handleMove(m: Movement) {
-    if (pendingRef.current || seat !== "player" || game.turn() !== color) return;
+    if (pendingRef.current || seat !== "player" || state !== "in_progress" || game.turn() !== color) return;
     if (!gameId) {
       setError("Invalid link");
       return;
