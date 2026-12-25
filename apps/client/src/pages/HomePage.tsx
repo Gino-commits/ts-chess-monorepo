@@ -46,7 +46,7 @@ export default function HomePage() {
           <button type="button" className={styles.button} onClick={handleNewGame}>
             New game
           </button>
-          <p>{error}</p>
+          <p className={styles.error}>{error}</p>
         </>
       }
       status={status}

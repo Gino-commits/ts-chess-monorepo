@@ -16,3 +16,7 @@
 .button:active {
   border-color: var(--accent-active);
 }
+
+.error {
+  color: var(--danger);
+}

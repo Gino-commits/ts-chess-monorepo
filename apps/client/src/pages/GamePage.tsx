@@ -216,7 +216,7 @@ export default function GamePage() {
               Resign
             </button>
           )}
-          {error && <p>{error}</p>}
+          {error && <p className={styles.error}>{error}</p>}
           {state && <p>{state}</p>}
         </>
       }
