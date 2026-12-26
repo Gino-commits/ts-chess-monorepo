@@ -1,8 +1,8 @@
-import type { PublicGame } from "../schemas/game.schema.js";
+import type { PublicGame } from "../types/games.js";
 import type { GameResult, Color, LiveView } from "../types/games.js";
 import type { MovePayload, Movement } from "../schemas/game.schema.js";
 
-export type SyncResponse = { ok: true; game: PublicGame; live: LiveView | null; color: Color | null } | { ok: false; error: "INVALID_PAYLOAD" | "NOT_FOUND" | "INTERNAL_ERROR" | "FULL" | "NOT_JOINABLE" };
+export type SyncResponse = { ok: true; game: PublicGame; moves: string[]; color: Color | null } | { ok: false; error: "INVALID_PAYLOAD" | "NOT_FOUND" | "INTERNAL_ERROR" | "FULL" | "NOT_JOINABLE" };
 
 export type JoinResponse =
   | { ok: true; game: PublicGame; color: Color }

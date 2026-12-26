@@ -46,6 +46,17 @@ export class GameService {
     return LiveGameStore.get(gameId);
   };
 
+  static getMoves = async (game: Game): Promise<string[]> => {
+    if (game.status === "completed") {
+      const chess = new Chess();
+      if (game.pgn) chess.loadPgn(game.pgn);
+      return chess.history();
+    }
+
+    const live = await LiveGameStore.get(game.id);
+    return live?.moves ?? [];
+  };
+
   static getLiveView = async (game: Game): Promise<LiveView | null> => {
     if (game.status === "in_progress") {
       const live = await GameService.loadLiveGame(game.id);

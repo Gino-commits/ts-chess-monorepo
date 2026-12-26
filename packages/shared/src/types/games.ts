@@ -24,3 +24,17 @@ export type LiveView = {
   moves: string[];
   turn: Color;
 };
+
+export type PublicGame = {
+  id: string;
+  whiteId: string | null;
+  blackId: string | null;
+  status: GameStatus;
+};
+
+export type PrivateGame = {
+  id: string;
+  whiteId: string | null;
+  blackId: string | null;
+  status: GameStatus;
+};

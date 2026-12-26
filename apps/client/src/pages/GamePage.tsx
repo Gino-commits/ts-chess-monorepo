@@ -15,7 +15,7 @@ type Seat = "loading" | "player" | "open" | "full" | "unavailable";
 
 export default function GamePage() {
   const { gameId } = useParams<{ gameId: string }>();
-  const [moves, setMoves] = useState<Movement[]>([]);
+  const [moves, setMoves] = useState<(string | Movement)[]>([]);
   const [color, setColor] = useState<"w" | "b">("w");
   const [error, setError] = useState<string | null>(null);
   const [seat, setSeat] = useState<Seat>("loading");
@@ -58,6 +58,7 @@ export default function GamePage() {
         setColor(res.color);
         setSeat("player");
         setState(isFull ? "in_progress" : "waiting");
+        setMoves(res.moves);
       } else {
         setSeat(isFull ? "full" : "open");
       }
@@ -88,7 +89,7 @@ export default function GamePage() {
       if (ply != move.ply - 1) {
         return sync();
       }
-      setMoves((prev) => [...prev, move.movement]);
+      setMoves((prev) => [...prev, move.san]);
     }
 
     socket.on("connect", sync);
