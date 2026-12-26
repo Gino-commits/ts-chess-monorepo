@@ -11,13 +11,6 @@ export const gameIdSchema = z.object({
   gameId: z.uuid(),
 });
 
-export type PublicGame = {
-  id: string;
-  whiteId: string | null;
-  blackId: string | null;
-  status: "waiting" | "in_progress" | "completed";
-};
-
 export const squareSchema = z.custom<Square>((v) => typeof v === "string" && /^[a-h][1-8]$/.test(v), "Invalid square");
 
 export const movementSchema = z.object({
