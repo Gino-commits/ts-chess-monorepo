@@ -6,8 +6,7 @@ import Board from "../components/Board";
 import styles from "./PracticePage.module.css";
 import { socket } from "../lib/socket";
 import { useParams } from "react-router-dom";
-import { type GameResult, type MoveEvent, type Movement, type PublicGame } from "@chess/shared";
-import { request, ApiError } from "../api/client";
+import { type GameResult, type MoveEvent, type Movement } from "@chess/shared";
 import { sleep } from "../utils/sleep";
 
 type GameState = "waiting" | "in_progress" | GameResult;
@@ -78,7 +77,6 @@ export default function GamePage() {
       setError("Invalid link");
       return;
     }
-    let cancelled = false;
 
     function onGameOver(result: GameResult) {
       setState(result);
@@ -177,7 +175,7 @@ export default function GamePage() {
   };
 
   async function handleMove(m: Movement) {
-    if (pendingRef.current || seat !== "player" || game.turn() !== color) return;
+    if (pendingRef.current || seat !== "player" || state !== "in_progress" || game.turn() !== color) return;
     if (!gameId) {
       setError("Invalid link");
       return;
@@ -218,7 +216,7 @@ export default function GamePage() {
               Resign
             </button>
           )}
-          {error && <p>{error}</p>}
+          {error && <p className={styles.error}>{error}</p>}
           {state && <p>{state}</p>}
         </>
       }

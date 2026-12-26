@@ -1,7 +1,7 @@
 import type { AppServer, AppSocket } from "../types.js";
 import { GameModel } from "../../models/game.model.js";
 import { gameIdSchema, movePayloadSchema } from "@chess/shared";
-import { toPublicGame, toGameView, validateMovement } from "../../utils/games.js";
+import { toPublicGame } from "../../utils/games.js";
 import { GameService } from "../../services/game.service.js";
 import { LiveGameStore } from "../../stores/live-game.store.js";
 
