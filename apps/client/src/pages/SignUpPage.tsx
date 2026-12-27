@@ -33,7 +33,7 @@ export default function SignUpPage() {
     }
 
     await register(result.data);
-    navigate("/");
+    navigate("/home");
   });
 
   return (

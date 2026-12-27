@@ -33,7 +33,7 @@ export default function LoginPage() {
       body: result.data,
     });
 
-    navigate("/");
+    navigate("/home");
   });
 
   return (
