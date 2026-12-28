@@ -7,7 +7,6 @@ import { useNavigate } from "react-router-dom";
 import { loginSchema } from "@chess/shared";
 import { getZodFlattenedErrors } from "@chess/shared";
 import type { ZodErrors } from "../types/types";
-import { request } from "../api/client";
 import styles from "./LoginPage.module.css";
 import ALink from "../components/ALink";
 import { useAuth } from "../context/AuthContext";
@@ -15,7 +14,7 @@ import { useAuth } from "../context/AuthContext";
 export default function LoginPage() {
   const { handleChange, values } = useForm({ identifier: "", password: "" });
   const navigate = useNavigate();
-  const {} = useAuth();
+  const { login } = useAuth();
   const [fieldErrors, setFieldErrors] = useState<ZodErrors>({});
 
   const { handleSubmit, loading, error } = useFormSubmit(values, async (v) => {
@@ -27,11 +26,9 @@ export default function LoginPage() {
       return;
     }
 
-    await request("/auth/login", {
-      method: "POST",
-      credentials: "include",
-      body: result.data,
-    });
+    const { identifier, password } = result.data;
+
+    await login(identifier, password);
 
     navigate("/home");
   });
