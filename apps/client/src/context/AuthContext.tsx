@@ -30,8 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const loggedUser = await request<User>("/auth/login", {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier, password }),
+      body: { identifier, password },
     });
     setUser(loggedUser);
   }
