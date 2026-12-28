@@ -121,7 +121,8 @@ export class GameModel {
         .update(gamesTable)
         .set({
           status: "completed",
-          result: color === "w" ? "w_surrender" : "b_surrender",
+          result: color === "w" ? "black" : "white",
+          endReason: "resignation",
         })
         .where(eq(gamesTable.id, game.id));
 

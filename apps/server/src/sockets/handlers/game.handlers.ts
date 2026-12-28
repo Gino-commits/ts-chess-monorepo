@@ -78,7 +78,7 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       const result = await GameModel.resign({ playerId: socket.data.userId });
       if (result.status === "NOT_FOUND") return cb({ ok: false, error: "NOT_FOUND" });
       LiveGameStore.remove(result.id);
-      io.to(`game:${result.id}`).emit("game:over", result.color === "w" ? "w_surrender" : "b_surrender");
+      io.to(`game:${result.id}`).emit("game:over", result.color === "w" ? "black" : "white", "resignation");
       return cb({ ok: true });
     } catch (error) {
       console.error(error);
