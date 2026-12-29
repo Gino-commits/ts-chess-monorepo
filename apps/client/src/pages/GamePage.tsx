@@ -209,12 +209,12 @@ export default function GamePage() {
       board={<Board key={0} game={game} onMove={handleMove} playerPov={color} />}
       sidebar={
         <>
-          {(seat === "open" || seat === "full") && (
+          {(seat === "open" || (seat === "full" && state)) && (
             <button type="button" className={styles.button} onClick={handleJoin} disabled={seat === "full"}>
               {seat === "full" ? "The game is full" : "Join"}
             </button>
           )}
-          {seat === "player" && (
+          {seat === "player" && state === "in_progress" && (
             <button type="button" className={styles.button} onClick={handleResign}>
               Resign
             </button>
