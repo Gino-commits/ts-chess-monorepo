@@ -1,3 +1,4 @@
+import type { EndReason, GameResult } from "@chess/shared";
 import { db } from "../config/db.js";
 import { gamesTable } from "../db/schema/games.js";
 import { usersTable } from "../db/schema/users.js";
@@ -26,6 +27,10 @@ type JoinResult =
   | { status: "ALREADY_IN_GAME" };
 
 type ResignResult = { status: "SUCCESS"; id: string; color: "w" | "b" } | { status: "NOT_FOUND" };
+
+type SaveParams = { gameId: string; result: GameResult; endReason: EndReason; pgn: string };
+
+type SaveResult = { status: "NOT_UPDATED" } | { status: "SUCCESS" };
 
 export class GameModel {
   static create = async ({ playerId, color }: CreateParams): Promise<CreateResult> => {
@@ -128,5 +133,18 @@ export class GameModel {
 
       return { status: "SUCCESS", id: game.id, color };
     });
+  };
+
+  static save = async ({ gameId, result, endReason, pgn }: SaveParams): Promise<SaveResult> => {
+    const [updateResult] = await db
+      .update(gamesTable)
+      .set({
+        result,
+        endReason,
+        pgn,
+      })
+      .where(eq(gamesTable.id, gameId));
+    if (updateResult.affectedRows === 0) return { status: "NOT_UPDATED" };
+    return { status: "SUCCESS" };
   };
 }

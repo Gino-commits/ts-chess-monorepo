@@ -2,10 +2,12 @@ import { LiveGameStore } from "../stores/live-game.store.js";
 import { GameModel, type JoinParams } from "../models/game.model.js";
 import type { LiveGame, Game } from "../types/games.js";
 import { Chess } from "chess.js";
-import type { LiveView, MoveError, Movement } from "@chess/shared";
+import type { EndReason, GameResult, LiveView, MoveError, Movement } from "@chess/shared";
 import { toLiveView, validateMovement } from "../utils/games.js";
 
-type MoveResponse = { status: MoveError } | { status: "SUCCESS"; game: LiveGame; san: string };
+type MoveResponse = { status: MoveError } | { status: "SUCCESS"; game: LiveGame; san: string; outcome?: Outcome };
+
+type Outcome = { result: GameResult; endReason: EndReason };
 
 export class GameService {
   static join = async (params: JoinParams) => {
@@ -89,14 +91,41 @@ export class GameService {
 
     const move = chess.move(movement);
 
+    const outcome = this.getOutcome(chess);
+
     const updated = await LiveGameStore.update(gameId, {
       fen: chess.fen(),
       moves: [...storedGame.moves, move.san],
       turn: chess.turn(),
     });
+    if (!updated) {
+      console.log("Store error (game.service.move)");
+      return { status: "INTERNAL_ERROR" };
+    }
 
-    if (!updated) return { status: "INTERNAL_ERROR" };
+    if (outcome) {
+      await LiveGameStore.remove(gameId);
+      const result = await GameModel.save({ gameId, result: outcome.result, endReason: outcome.endReason, pgn: chess.pgn() });
+
+      if (result.status === "NOT_UPDATED") {
+        console.log("DB error (game.model.ts called on game.service.move)");
+        return { status: "INTERNAL_ERROR" };
+      }
+      return { status: "SUCCESS", game: updated, san: move.san, outcome };
+    }
 
     return { status: "SUCCESS", game: updated, san: move.san };
   };
+
+  private static getOutcome(chess: Chess): Outcome | null {
+    if (chess.isCheckmate()) {
+      // who has the turn is who received checkmate
+      return { result: chess.turn() === "w" ? "black" : "white", endReason: "checkmate" };
+    }
+    if (chess.isStalemate()) return { result: "draw", endReason: "stalemate" };
+    if (chess.isInsufficientMaterial()) return { result: "draw", endReason: "insufficient_material" };
+    if (chess.isThreefoldRepetition()) return { result: "draw", endReason: "threefold_repetition" };
+    if (chess.isDrawByFiftyMoves()) return { result: "draw", endReason: "fifty_moves" };
+    return null;
+  }
 }

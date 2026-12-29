@@ -222,7 +222,7 @@ export default function GamePage() {
           {error && <p className={styles.error}>{error}</p>}
           {state && (
             <p>
-              {state} won because of: {state !== "waiting" && state !== "in_progress" && endReason}
+              {state} {state !== "waiting" && state !== "in_progress" && endReason && `won because of: ${endReason}`}
             </p>
           )}
         </>

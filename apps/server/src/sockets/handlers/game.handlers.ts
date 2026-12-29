@@ -102,11 +102,16 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
 
       if (result.status !== "SUCCESS") return cb({ ok: false, error: result.status });
 
-      const { game } = result;
+      const { game, outcome } = result;
 
       const { from, to, promotion } = movement;
 
       io.to(`game:${gameId}`).emit("game:move", { fen: game.fen, movement: { from, to, ...(promotion && { promotion }) }, turn: game.turn, san: result.san, ply: game.moves.length });
+
+      if (outcome) {
+        const { result, endReason } = outcome;
+        io.to(`game:${gameId}`).emit("game:over", result, endReason);
+      }
 
       return cb({ ok: true });
     } catch (error) {
