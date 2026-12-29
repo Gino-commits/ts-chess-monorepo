@@ -142,6 +142,7 @@ export class GameModel {
         result,
         endReason,
         pgn,
+        status: "completed",
       })
       .where(eq(gamesTable.id, gameId));
     if (updateResult.affectedRows === 0) return { status: "NOT_UPDATED" };
