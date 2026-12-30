@@ -2,6 +2,7 @@ import { useSocketConnection } from "../hooks/useSocketConnection";
 import { useAuth } from "../context/AuthContext";
 import { Navigate, Outlet } from "react-router-dom";
 import { type ReactNode } from "react";
+import ActiveGameProvider from "../context/ActiveGameContext";
 
 function SocketConnection({ children }: { children: ReactNode }) {
   useSocketConnection();
@@ -16,7 +17,9 @@ export default function ProtectedRoute() {
 
   return (
     <SocketConnection>
-      <Outlet />
+      <ActiveGameProvider>
+        <Outlet />
+      </ActiveGameProvider>
     </SocketConnection>
   );
 }
