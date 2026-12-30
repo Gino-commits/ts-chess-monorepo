@@ -1,10 +1,14 @@
-export const GAME_RESULT = ["w_checkmate", "b_checkmate", "w_surrender", "b_surrender", "abandoned", "draw"] as const;
+export const GAME_RESULT = ["white", "black", "draw"] as const;
 
 export type GameResult = (typeof GAME_RESULT)[number];
 
 export const GAME_STATUS = ["waiting", "in_progress", "completed"] as const;
 
 export type GameStatus = (typeof GAME_STATUS)[number];
+
+export const END_REASON = ["checkmate", "resignation", "timeout", "stalemate", "insufficient_material", "threefold_repetition", "fifty_moves", "agreement", "abandonment"] as const;
+
+export type EndReason = (typeof END_REASON)[number];
 
 export type Color = "w" | "b";
 

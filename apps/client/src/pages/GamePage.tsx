@@ -6,7 +6,7 @@ import Board from "../components/Board";
 import styles from "./PracticePage.module.css";
 import { socket } from "../lib/socket";
 import { useParams } from "react-router-dom";
-import { type GameResult, type MoveEvent, type Movement } from "@chess/shared";
+import { type EndReason, type GameResult, type MoveEvent, type Movement } from "@chess/shared";
 import { sleep } from "../utils/sleep";
 
 type GameState = "waiting" | "in_progress" | GameResult;
@@ -20,6 +20,7 @@ export default function GamePage() {
   const [error, setError] = useState<string | null>(null);
   const [seat, setSeat] = useState<Seat>("loading");
   const [state, setState] = useState<GameState | null>(null);
+  const [endReason, setEndReason] = useState<EndReason | null>(null);
   const pendingRef = useRef(false);
   let cancelled = false;
   const movesRef = useRef(moves);
@@ -79,8 +80,9 @@ export default function GamePage() {
       return;
     }
 
-    function onGameOver(result: GameResult) {
+    function onGameOver(result: GameResult, endReason: EndReason) {
       setState(result);
+      setEndReason(endReason);
     }
 
     function onGameMove(move: MoveEvent) {
@@ -207,18 +209,22 @@ export default function GamePage() {
       board={<Board key={0} game={game} onMove={handleMove} playerPov={color} />}
       sidebar={
         <>
-          {(seat === "open" || seat === "full") && (
+          {(seat === "open" || (seat === "full" && state)) && (
             <button type="button" className={styles.button} onClick={handleJoin} disabled={seat === "full"}>
               {seat === "full" ? "The game is full" : "Join"}
             </button>
           )}
-          {seat === "player" && (
+          {seat === "player" && state === "in_progress" && (
             <button type="button" className={styles.button} onClick={handleResign}>
               Resign
             </button>
           )}
           {error && <p className={styles.error}>{error}</p>}
-          {state && <p>{state}</p>}
+          {state && (
+            <p>
+              {state} {state !== "waiting" && state !== "in_progress" && endReason && `won because of: ${endReason}`}
+            </p>
+          )}
         </>
       }
       status={status}

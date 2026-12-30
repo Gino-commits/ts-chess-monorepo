@@ -1,4 +1,4 @@
-import type { PublicGame } from "../types/games.js";
+import type { EndReason, PublicGame } from "../types/games.js";
 import type { GameResult, Color, LiveView } from "../types/games.js";
 import type { MovePayload, Movement } from "../schemas/game.schema.js";
 
@@ -34,7 +34,7 @@ export interface ClientToServerEvents {
 }
 export interface ServerToClientEvents {
   "game:started": (game: PublicGame) => void;
-  "game:over": (result: GameResult) => void;
+  "game:over": (result: GameResult, reason: EndReason) => void;
   "game:move": (move: MoveEvent) => void;
 }
 export interface SocketData {

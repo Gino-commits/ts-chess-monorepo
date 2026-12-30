@@ -76,9 +76,9 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
     if (typeof cb !== "function") return;
     try {
       const result = await GameModel.resign({ playerId: socket.data.userId });
-      if (result.status === "NOT_FOUND") return cb({ ok: false, error: "NOT_FOUND" });
+      if (result.status !== "SUCCESS") return cb({ ok: false, error: result.status });
       LiveGameStore.remove(result.id);
-      io.to(`game:${result.id}`).emit("game:over", result.color === "w" ? "w_surrender" : "b_surrender");
+      io.to(`game:${result.id}`).emit("game:over", result.color === "w" ? "black" : "white", "resignation");
       return cb({ ok: true });
     } catch (error) {
       console.error(error);
@@ -102,11 +102,16 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
 
       if (result.status !== "SUCCESS") return cb({ ok: false, error: result.status });
 
-      const { game } = result;
+      const { game, outcome } = result;
 
       const { from, to, promotion } = movement;
 
       io.to(`game:${gameId}`).emit("game:move", { fen: game.fen, movement: { from, to, ...(promotion && { promotion }) }, turn: game.turn, san: result.san, ply: game.moves.length });
+
+      if (outcome) {
+        const { result, endReason } = outcome;
+        io.to(`game:${gameId}`).emit("game:over", result, endReason);
+      }
 
       return cb({ ok: true });
     } catch (error) {
