@@ -3,13 +3,13 @@ import { Chess, type Color, type Square as SquareName } from "chess.js";
 import Square from "./Square";
 import styles from "./Board.module.css";
 import { IconRepeat } from "@tabler/icons-react";
-import type { MoveInput } from "../types/game";
+import type { Movement } from "@chess/shared";
 
 const FILES = "abcdefgh";
 
 type BoardProps = {
   game: Chess;
-  onMove: (move: MoveInput) => void;
+  onMove: (move: Movement) => void;
   playerPov?: Color;
 };
 
