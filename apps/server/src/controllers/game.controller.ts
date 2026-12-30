@@ -31,4 +31,15 @@ export class GameController {
       return res.status(500).json({ error: "Internal server error" });
     }
   };
+
+  static getMyActiveGame: RequestHandler = async (req, res) => {
+    try {
+      const result = await GameModel.findActiveByUserId(res.locals.userId);
+      if (!result) return res.status(404).json({ message: "You are not in an active game" });
+      return res.status(200).json({ data: result });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  };
 }

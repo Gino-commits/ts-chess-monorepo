@@ -148,4 +148,14 @@ export class GameModel {
     if (updateResult.affectedRows === 0) return { status: "NOT_UPDATED" };
     return { status: "SUCCESS" };
   };
+
+  static findActiveByUserId = async (userId: string): Promise<string | undefined> => {
+    const [activeGame] = await db
+      .select()
+      .from(gamesTable)
+      .where(and(or(eq(gamesTable.whiteId, userId), eq(gamesTable.blackId, userId)), or(eq(gamesTable.status, "waiting"), eq(gamesTable.status, "in_progress"))))
+      .limit(1);
+
+    return activeGame?.id;
+  };
 }

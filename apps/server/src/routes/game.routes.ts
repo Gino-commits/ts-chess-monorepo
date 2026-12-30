@@ -7,3 +7,5 @@ export const gameRouter: Router = Router();
 gameRouter.use(requireAuth);
 
 gameRouter.post("/", GameController.create);
+
+gameRouter.get("/active", GameController.getMyActiveGame);
