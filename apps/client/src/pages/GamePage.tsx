@@ -5,9 +5,10 @@ import GameLayout from "../components/GameLayout";
 import Board from "../components/Board";
 import styles from "./PracticePage.module.css";
 import { socket } from "../lib/socket";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { type EndReason, type GameResult, type MoveEvent, type Movement } from "@chess/shared";
 import { sleep } from "../utils/sleep";
+import { useActiveGame } from "../context/ActiveGameContext";
 
 type GameState = "waiting" | "in_progress" | GameResult;
 
@@ -21,6 +22,7 @@ export default function GamePage() {
   const [seat, setSeat] = useState<Seat>("loading");
   const [state, setState] = useState<GameState | null>(null);
   const [endReason, setEndReason] = useState<EndReason | null>(null);
+  const { activeGameId, refresh } = useActiveGame();
   const pendingRef = useRef(false);
   let cancelled = false;
   const movesRef = useRef(moves);
@@ -111,6 +113,8 @@ export default function GamePage() {
   }, [gameId]);
 
   function handleJoin() {
+    refresh();
+    if (activeGameId) return;
     if (!gameId) return;
     setError(null);
     socket.emit("game:join", { gameId }, (res) => {
@@ -210,9 +214,14 @@ export default function GamePage() {
       sidebar={
         <>
           {(seat === "open" || (seat === "full" && state)) && (
-            <button type="button" className={styles.button} onClick={handleJoin} disabled={seat === "full"}>
+            <button type="button" className={styles.button} onClick={handleJoin} disabled={seat === "full" || activeGameId != null}>
               {seat === "full" ? "The game is full" : "Join"}
             </button>
+          )}
+          {(seat === "open" || (seat === "full" && state)) && activeGameId && (
+            <>
+              <p>You are in a game already: </p> <Link to={`/games/${activeGameId}`}>Go to game</Link>
+            </>
           )}
           {seat === "player" && state === "in_progress" && (
             <button type="button" className={styles.button} onClick={handleResign}>
