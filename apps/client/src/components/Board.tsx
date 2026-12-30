@@ -50,55 +50,31 @@ export default function Board({ playerPov = "w", game, onMove }: BoardProps) {
     <div className={styles.wrapper}>
       <div className={styles.boardArea}>
         <div className={styles.board}>
-          {pov == "w" &&
-            game
-              .board()
-              .flat()
-              .map((cell, i) => {
-                const file = i % 8;
-                const rank = Math.floor(i / 8);
-                const square = `${FILES[file]}${8 - rank}` as SquareName;
+          {(pov === "w" ? game.board().flat() : game.board().flat().reverse()).map((cell, i) => {
+            const col = i % 8;
+            const row = Math.floor(i / 8);
 
-                return (
-                  <Square
-                    key={square}
-                    isDark={(file + rank) % 2 === 1}
-                    piece={cell}
-                    selected={selected === square}
-                    lastMove={lastMove?.from === square || lastMove?.to === square}
-                    legalTarget={legalTargets.has(square)}
-                    inCheck={cell?.type === "k" && cell.color === game.turn() && game.inCheck()}
-                    rankLabel={file === 0 ? String(8 - rank) : undefined}
-                    fileLabel={rank === 7 ? FILES[file] : undefined}
-                    onClick={() => handleSquareClick(square, cell)}
-                  />
-                );
-              })}
-          {pov == "b" &&
-            game
-              .board()
-              .toReversed()
-              .flat()
-              .map((cell, i) => {
-                const file = i % 8;
-                const rank = Math.floor(i / 8);
-                const square = `${FILES[file]}${rank + 1}` as SquareName;
+            // Índice de la casilla vista desde las blancas
+            const index = pov === "w" ? i : 63 - i;
+            const file = FILES[index % 8];
+            const rank = 8 - Math.floor(index / 8);
+            const square = `${file}${rank}` as SquareName;
 
-                return (
-                  <Square
-                    key={square}
-                    isDark={(file + rank) % 2 === 1}
-                    piece={cell}
-                    selected={selected === square}
-                    lastMove={lastMove?.from === square || lastMove?.to === square}
-                    legalTarget={legalTargets.has(square)}
-                    inCheck={cell?.type === "k" && cell.color === game.turn() && game.inCheck()}
-                    rankLabel={file === 0 ? String(rank + 1) : undefined}
-                    fileLabel={rank === 7 ? FILES[7 - file] : undefined}
-                    onClick={() => handleSquareClick(square, cell)}
-                  />
-                );
-              })}
+            return (
+              <Square
+                key={square}
+                isDark={(col + row) % 2 === 1}
+                piece={cell}
+                selected={selected === square}
+                lastMove={lastMove?.from === square || lastMove?.to === square}
+                legalTarget={legalTargets.has(square)}
+                inCheck={cell?.type === "k" && cell.color === game.turn() && game.inCheck()}
+                rankLabel={col === 0 ? String(rank) : undefined}
+                fileLabel={row === 7 ? file : undefined}
+                onClick={() => handleSquareClick(square, cell)}
+              />
+            );
+          })}
         </div>
         <div className={styles.sideBar}>
           <button
