@@ -47,7 +47,7 @@ export class authModel {
 
   static register = async({ email, password, username }: RegisterData): Promise<RegisterResult>=>{
     const [existingUser] = await db.select({
-      email: usersTable.id,
+      email: usersTable.email,
       name: usersTable.name
     })
     .from(usersTable)
