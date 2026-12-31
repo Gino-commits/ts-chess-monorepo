@@ -119,4 +119,23 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       cb({ ok: false, error: "INTERNAL_ERROR" });
     }
   });
+
+  socket.on("game:cancel", async (payload, cb) => {
+    if (typeof cb !== "function") return;
+
+    const parsed = gameIdSchema.safeParse(payload);
+    if (!parsed.success) return cb({ ok: false, error: "INVALID_PAYLOAD" });
+    const { gameId } = parsed.data;
+    try {
+      const result = await GameModel.cancel({ gameId, userId: socket.data.userId });
+      if (!(result.status == "SUCCESS")) return cb({ ok: false, error: result.status });
+
+      io.in(`game:${gameId}`).socketsLeave(`game:${gameId}`);
+
+      return cb({ ok: true });
+    } catch (error) {
+      console.error(error);
+      cb({ ok: false, error: "INTERNAL_ERROR" });
+    }
+  });
 }
