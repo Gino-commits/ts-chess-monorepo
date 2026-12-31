@@ -5,7 +5,7 @@ import GameLayout from "../components/GameLayout";
 import Board from "../components/Board";
 import styles from "./PracticePage.module.css";
 import { socket } from "../lib/socket";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { type EndReason, type GameResult, type MoveEvent, type Movement } from "@chess/shared";
 import { sleep } from "../utils/sleep";
 import { useActiveGame } from "../context/ActiveGameContext";
@@ -23,6 +23,7 @@ export default function GamePage() {
   const [state, setState] = useState<GameState | null>(null);
   const [endReason, setEndReason] = useState<EndReason | null>(null);
   const { activeGameId, refresh } = useActiveGame();
+  const navigate = useNavigate();
   const pendingRef = useRef(false);
   let cancelled = false;
   const movesRef = useRef(moves);
@@ -106,7 +107,7 @@ export default function GamePage() {
     return () => {
       cancelled = true;
       socket.off("connect", sync);
-      socket.on("game:started", sync);
+      socket.off("game:started", sync);
       socket.off("game:over", onGameOver);
       socket.off("game:move", onGameMove);
     };
@@ -208,6 +209,33 @@ export default function GamePage() {
     });
   }
 
+  function handleCancel() {
+    if (!gameId) return;
+    socket.emit("game:cancel", { gameId }, (res) => {
+      if (!res.ok) {
+        switch (res.error) {
+          case "ALREADY_STARTED":
+            sync();
+            return;
+          case "INTERNAL_ERROR":
+            setError("Something went wrong in the server");
+            return;
+          case "INVALID_PAYLOAD":
+          case "NOT_FOUND":
+            setError("Invalid link");
+            return;
+          case "NOT_PLAYER":
+            setError("You are not the owner of this game");
+            return;
+        }
+      }
+
+      refresh();
+      navigate("/home", { replace: true });
+      return;
+    });
+  }
+
   return (
     <GameLayout
       board={<Board key={0} game={game} onMove={handleMove} playerPov={color} />}
@@ -226,6 +254,11 @@ export default function GamePage() {
           {seat === "player" && state === "in_progress" && (
             <button type="button" className={styles.button} onClick={handleResign}>
               Resign
+            </button>
+          )}
+          {seat === "player" && state === "waiting" && (
+            <button type="button" className={styles.button} onClick={handleCancel}>
+              Cancel
             </button>
           )}
           {error && <p className={styles.error}>{error}</p>}

@@ -32,6 +32,8 @@ type SaveParams = { gameId: string; result: GameResult; endReason: EndReason; pg
 
 type SaveResult = { status: "NOT_UPDATED" } | { status: "SUCCESS" };
 
+type CancelResult = { status: "SUCCESS" | "NOT_FOUND" | "NOT_PLAYER" | "ALREADY_STARTED" | "SUCCESS" };
+
 export class GameModel {
   static create = async ({ playerId, color }: CreateParams): Promise<CreateResult> => {
     const side = color ?? (Math.random() < 0.5 ? "w" : "b");
@@ -157,5 +159,18 @@ export class GameModel {
       .limit(1);
 
     return activeGame?.id;
+  };
+
+  static cancel = async ({ gameId, userId }: { gameId: string; userId: string }): Promise<CancelResult> => {
+    return db.transaction(async (tx) => {
+      const [game] = await tx.select().from(gamesTable).where(eq(gamesTable.id, gameId)).for("update");
+      if (!game) return { status: "NOT_FOUND" };
+      if (game.whiteId != userId && game.blackId != userId) return { status: "NOT_PLAYER" };
+      if (game.whiteId && game.blackId) return { status: "ALREADY_STARTED" };
+
+      await tx.delete(gamesTable).where(eq(gamesTable.id, game.id));
+
+      return { status: "SUCCESS" };
+    });
   };
 }
