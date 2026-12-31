@@ -16,7 +16,9 @@ export default function ActiveGameProvider({ children }: { children: ReactNode }
     try {
       const res = await request<{ data: string }>("/games/active", {});
       setActiveGameId(res.data);
-    } catch {}
+    } catch (error) {
+      setActiveGameId(null);
+    }
   }, [user?.id]);
 
   useEffect(() => {
