@@ -16,4 +16,6 @@ export const gamesTable = snakeCase.table("games", (t) => ({
   pgn: t.text(),
   createdAt: t.timestamp().defaultNow().notNull(),
   updatedAt: t.timestamp().defaultNow().onUpdateNow().notNull(),
+  initialTimeMs: t.int(),
+  incrementMs: t.int().notNull().default(0),
 }));

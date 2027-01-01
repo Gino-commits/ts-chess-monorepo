@@ -3,6 +3,8 @@ import type { Square } from "../types/games.js";
 
 export const createGameSchema = z.object({
   color: z.enum(["w", "b"]).nullable(),
+  initialTimeMs: z.int().nullable(),
+  incrementMs: z.int().nullable(),
 });
 
 export type CreateGameBody = z.infer<typeof createGameSchema>;

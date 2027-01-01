@@ -10,8 +10,10 @@ export class GameController {
       return res.status(400).json({ error: getZodFlattenedErrors(parsed.error) });
     }
 
+    const { color, incrementMs, initialTimeMs } = parsed.data;
+
     try {
-      const result = await GameModel.create({ playerId: res.locals.userId, color: parsed.data.color });
+      const result = await GameModel.create({ playerId: res.locals.userId, color, initialTimeMs, incrementMs });
 
       switch (result.status) {
         case "CREATED":

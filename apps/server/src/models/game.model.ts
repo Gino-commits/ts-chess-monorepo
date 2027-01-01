@@ -4,7 +4,7 @@ import { gamesTable } from "../db/schema/games.js";
 import { usersTable } from "../db/schema/users.js";
 import { eq, or, and, inArray, isNull } from "drizzle-orm";
 
-type CreateParams = { playerId: string; color: "w" | "b" | null };
+type CreateParams = { playerId: string; color: "w" | "b" | null; initialTimeMs: number | null; incrementMs: number | null };
 type CreateResult = { status: "ALREADY_IN_GAME"; gameId: string; gameStatus: "waiting" | "in_progress" } | { status: "INSERTION_ERROR" } | { status: "CREATED"; gameId: string };
 const ACTIVE_STATUSES = ["waiting", "in_progress"] as const;
 type ActiveStatus = (typeof ACTIVE_STATUSES)[number];
@@ -35,7 +35,7 @@ type SaveResult = { status: "NOT_UPDATED" } | { status: "SUCCESS" };
 type CancelResult = { status: "SUCCESS" | "NOT_FOUND" | "NOT_PLAYER" | "ALREADY_STARTED" | "SUCCESS" };
 
 export class GameModel {
-  static create = async ({ playerId, color }: CreateParams): Promise<CreateResult> => {
+  static create = async ({ playerId, color, initialTimeMs, incrementMs }: CreateParams): Promise<CreateResult> => {
     const side = color ?? (Math.random() < 0.5 ? "w" : "b");
 
     return db.transaction(async (tx): Promise<CreateResult> => {
@@ -59,6 +59,8 @@ export class GameModel {
         .insert(gamesTable)
         .values({
           ...(side === "w" ? { whiteId: playerId } : { blackId: playerId }),
+          initialTimeMs,
+          incrementMs: initialTimeMs !== null ? (incrementMs ?? 0) : 0,
           status: "waiting",
         })
         .$returningId();
