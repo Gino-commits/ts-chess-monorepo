@@ -21,13 +21,14 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       const userId = socket.data.userId;
       const color: Color | null = game.whiteId === userId ? "w" : game.blackId === userId ? "b" : null;
 
-      const moves = await GameService.getMoves(game);
+      const live = await GameService.loadLiveGame(gameId);
+
+      if (!live) return cb({ ok: false, error: "INTERNAL_ERROR" });
 
       if (color) {
-        let live = null;
         await socket.join(`game:${gameId}`);
-        if (game.status === "in_progress") live = await GameService.getLiveView(game);
-        return cb({ ok: true, game: toPublicGame(game), moves, color });
+        const remainingTimes = game.status === "in_progress" ? GameService.getRemainingTimes(live) : {};
+        return cb({ ok: true, game: { ...toPublicGame(game), ...remainingTimes }, moves: live.moves, color });
       }
 
       const full = !!(game.whiteId && game.blackId);
@@ -36,7 +37,7 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
         return cb({ ok: false, error: "FULL" });
       }
 
-      return cb({ ok: true, game: toPublicGame(game), moves, color: null });
+      return cb({ ok: true, game: toPublicGame(game), moves: live.moves, color: null });
     } catch (error) {
       console.error(error);
       cb({ ok: false, error: "INTERNAL_ERROR" });

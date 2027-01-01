@@ -7,9 +7,9 @@ export type LiveGame = {
   fen: string;
   moves: string[]; // SAN: ["e4", "e5", "Nf3"]
   turn: Color;
-  // whiteTimeMs: number;
-  // blackTimeMs: number;
-  // lastMoveAt: number;
+  whiteTimeMs?: number;
+  blackTimeMs?: number;
+  lastMoveAt?: number;
   status: GameStatus;
 };
 

@@ -6,8 +6,8 @@ type CreateParams = {
   id: string;
   whiteId: string;
   blackId: string;
-  //   initialTimeMs: number;
-  //   clockStartedAt?: number;
+  initialTimeMs: number | null;
+  clockStartedAt?: number;
 };
 
 const TTL_SECONDS = 60 * 60 * 24;
@@ -16,16 +16,21 @@ const key = (id: string) => `game:${id}`;
 const busyGames = new Set<string>();
 
 export class LiveGameStore {
-  static create = async ({ id, blackId, whiteId /*initialTimeMs, clockStartedAt = Date.now()*/ }: CreateParams) => {
+  static create = async ({ id, blackId, whiteId, initialTimeMs = 600000, clockStartedAt = Date.now() }: CreateParams) => {
     const game: LiveGame = {
       blackId,
       whiteId,
       fen: DEFAULT_POSITION,
-      //   lastMoveAt: clockStartedAt,
       moves: [],
       turn: "w",
-      //   whiteTimeMs: initialTimeMs,
-      //   blackTimeMs: initialTimeMs,
+      ...(initialTimeMs !== null
+        ? {
+            lastMoveAt: clockStartedAt,
+            whiteTimeMs: initialTimeMs,
+            blackTimeMs: initialTimeMs,
+          }
+        : {}),
+
       status: "in_progress",
     };
 

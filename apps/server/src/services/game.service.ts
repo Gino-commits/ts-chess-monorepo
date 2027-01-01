@@ -9,6 +9,8 @@ type MoveResponse = { status: MoveError } | { status: "SUCCESS"; game: LiveGame;
 
 type Outcome = { result: GameResult; endReason: EndReason };
 
+type GetRemainingTimesParams = Pick<LiveGame, "turn" | "whiteTimeMs" | "blackTimeMs" | "lastMoveAt">;
+
 export class GameService {
   static join = async (params: JoinParams) => {
     const result = await GameModel.join(params);
@@ -19,7 +21,7 @@ export class GameService {
           id: result.game.id,
           whiteId: result.game.whiteId!,
           blackId: result.game.blackId!,
-          //initialTimeMs: result.game.initialTimeMs,
+          initialTimeMs: result.game.initialTimeMs,
           //startedAt: result.game.startedAt.getTime(),
         });
       } catch (error) {
@@ -42,8 +44,7 @@ export class GameService {
       id: gameId,
       whiteId: game.whiteId!,
       blackId: game.blackId!,
-      // initialTimeMs: game.initialTimeMs,
-      // startedAt: game.startedAt.getTime(),
+      initialTimeMs: game.initialTimeMs,
     });
     return LiveGameStore.get(gameId);
   };
@@ -128,4 +129,12 @@ export class GameService {
     if (chess.isDrawByFiftyMoves()) return { result: "draw", endReason: "fifty_moves" };
     return null;
   }
+
+  static getRemainingTimes = ({ turn, whiteTimeMs, blackTimeMs, lastMoveAt }: GetRemainingTimesParams) => {
+    if (whiteTimeMs === undefined || blackTimeMs === undefined || lastMoveAt === undefined) return {};
+
+    const elapsed = Date.now() - lastMoveAt;
+
+    return turn === "w" ? { whiteTimeMs: Math.max(0, whiteTimeMs - elapsed), blackTimeMs } : { whiteTimeMs, blackTimeMs: Math.max(0, blackTimeMs - elapsed) };
+  };
 }

@@ -16,8 +16,8 @@ export type GameView = {
   fen: string;
   moves: string[];
   turn: Color;
-  // whiteTimeMs: number;
-  // blackTimeMs: number;
+  whiteTimeMs: number;
+  blackTimeMs: number;
   status: GameStatus;
 };
 
@@ -34,11 +34,6 @@ export type PublicGame = {
   whiteId: string | null;
   blackId: string | null;
   status: GameStatus;
-};
-
-export type PrivateGame = {
-  id: string;
-  whiteId: string | null;
-  blackId: string | null;
-  status: GameStatus;
+  whiteTimeMs?: number;
+  blackTimeMs?: number;
 };
