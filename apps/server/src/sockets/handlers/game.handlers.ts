@@ -58,15 +58,21 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
         return cb({ ok: false, error: result.status });
       }
 
+      const live = await GameService.loadLiveGame(gameId);
+
+      if (!live) return cb({ ok: false, error: "INTERNAL_ERROR" });
+
+      const remainingTimes = GameService.getRemainingTimes(live);
+
       await socket.join(`game:${gameId}`);
       let color: Color;
 
       if (result.game.whiteId === socket.data.userId) color = "w";
       else color = "b";
 
-      if (result.status === "JOINED") io.to(`game:${gameId}`).emit("game:started", toPublicGame(result.game));
+      if (result.status === "JOINED") io.to(`game:${gameId}`).emit("game:started", { ...toPublicGame(result.game), ...remainingTimes });
 
-      cb({ ok: true, game: toPublicGame(result.game), color });
+      cb({ ok: true, game: { ...toPublicGame(result.game), ...remainingTimes }, color });
     } catch (error) {
       console.error(error);
       cb({ ok: false, error: "INTERNAL_ERROR" });
