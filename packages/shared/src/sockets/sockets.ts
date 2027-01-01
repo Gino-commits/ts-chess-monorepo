@@ -17,6 +17,8 @@ export type MoveError = "INVALID_PAYLOAD" | "GAME_NOT_FOUND" | "NOT_PLAYER" | "N
 
 export type MoveResponse = { ok: true } | { ok: false; error: MoveError };
 
+export type CancelResponse = { ok: true } | { ok: false; error: "INVALID_PAYLOAD" | "NOT_FOUND" | "NOT_PLAYER" | "INTERNAL_ERROR" | "ALREADY_STARTED" };
+
 export type MoveEvent = {
   movement: Movement;
   san: string;
@@ -31,6 +33,7 @@ export interface ClientToServerEvents {
   "game:join": (payload: { gameId: string }, cb: (res: JoinResponse) => void) => void;
   "game:resign": (cb: (res: ResignResponse) => void) => void;
   "game:move": (payload: MovePayload, cb: (res: MoveResponse) => void) => void;
+  "game:cancel": (payload: { gameId: string }, cb: (res: CancelResponse) => void) => void;
 }
 export interface ServerToClientEvents {
   "game:started": (game: PublicGame) => void;
