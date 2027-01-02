@@ -92,13 +92,33 @@ export class GameService {
 
     const move = chess.move(movement);
 
-    const outcome = this.getOutcome(chess);
+    const { whiteTimeMs, blackTimeMs, lastMoveAt } = storedGame;
 
-    const updated = await LiveGameStore.update(gameId, {
-      fen: chess.fen(),
-      moves: [...storedGame.moves, move.san],
-      turn: chess.turn(),
-    });
+    let updated;
+
+    let outcome: Outcome | null = null;
+
+    if (whiteTimeMs && blackTimeMs && lastMoveAt) {
+      const elapsed = Date.now() - lastMoveAt;
+      const remaining = storedGame.turn === "w" ? Math.max(0, whiteTimeMs - elapsed) : Math.max(0, blackTimeMs - elapsed);
+      updated = await LiveGameStore.update(gameId, {
+        fen: chess.fen(),
+        moves: [...storedGame.moves, move.san],
+        turn: chess.turn(),
+        ...(storedGame.turn === "w" ? { whiteTimeMs: remaining } : { blackTimeMs: remaining }),
+      });
+
+      if (remaining <= 0) outcome = { result: storedGame.turn === "w" ? "black" : "white", endReason: "timeout" };
+    } else {
+      updated = await LiveGameStore.update(gameId, {
+        fen: chess.fen(),
+        moves: [...storedGame.moves, move.san],
+        turn: chess.turn(),
+      });
+    }
+
+    outcome = outcome ?? this.getOutcome(chess);
+
     if (!updated) {
       console.log("Store error (game.service.move)");
       return { status: "INTERNAL_ERROR" };

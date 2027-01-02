@@ -118,6 +118,7 @@ export function registerGameHandlers(io: AppServer, socket: AppSocket) {
       if (outcome) {
         const { result, endReason } = outcome;
         io.to(`game:${gameId}`).emit("game:over", result, endReason);
+        if (outcome.endReason === "timeout") return cb({ ok: false, error: "TIME_EXPIRED" });
       }
 
       return cb({ ok: true });
